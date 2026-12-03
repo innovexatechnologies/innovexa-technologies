@@ -49,6 +49,10 @@
     var nameEl =
         document.getElementById('splashName');
 
+    var isHomePage =
+        window.location.pathname === '/' ||
+        /(?:^|\/)index\.html?$/.test(window.location.pathname);
+
 
     /* =========================================================
        BLACKOUT (APPLIED IMMEDIATELY)
@@ -98,7 +102,8 @@
     ========================================================= */
 
     var SESSION_KEY =
-        'innovexaSplashShown';
+        'innovexaSplashShown_' +
+        (window.innerWidth <= 640 ? 'mobile' : 'desktop');
 
     var alreadyShown = false;
 
@@ -118,9 +123,11 @@
 
     if (alreadyShown) {
 
-        window.location.replace(
-            'index.html'
-        );
+        if (isHomePage) {
+            splash.parentNode.removeChild(splash);
+        } else {
+            window.location.replace('index.html');
+        }
 
         return;
 
@@ -196,9 +203,9 @@
 
                 }
 
-                window.location.replace(
-                    'index.html'
-                );
+                if (!isHomePage) {
+                    window.location.replace('index.html');
+                }
 
             },
             500
@@ -362,10 +369,13 @@
        DPR
     ========================================================= */
 
+    var isMobileViewport =
+        window.innerWidth <= 640;
+
     var dpr =
         Math.min(
             window.devicePixelRatio || 1,
-            1.5
+            isMobileViewport ? 1 : 1.5
         );
 
 
@@ -557,7 +567,7 @@
         /*
          * Large sampling surface.
          */
-        var sampleSize = 1600;
+        var sampleSize = window.innerWidth <= 640 ? 900 : 1600;
 
 
         var off =
@@ -926,25 +936,66 @@
 
         var result = [];
 
+        if (window.innerWidth > 640) {
 
-        /*
-         * First pass:
-         * Take at least one point from every occupied cell.
-         *
-         * This is the main text visibility fix.
-         */
-        for (
-            var cell = 0;
-            cell < buckets.length;
-            cell++
-        ) {
-
-            if (
-                buckets[cell].length
+            for (
+                var cell = 0;
+                cell < buckets.length;
+                cell++
             ) {
 
+                if (buckets[cell].length) {
+
+                    result.push(
+                        buckets[cell][0]
+                    );
+
+                }
+
+            }
+
+        } else {
+
+            var occupiedCells = [];
+
+            for (
+                var mobileCell = 0;
+                mobileCell < buckets.length;
+                mobileCell++
+            ) {
+
+                if (buckets[mobileCell].length) {
+
+                    occupiedCells.push(mobileCell);
+
+                }
+
+            }
+
+
+            var coverageCount = Math.min(
+                targetCount,
+                occupiedCells.length
+            );
+
+
+            for (
+                var coverageIndex = 0;
+                coverageIndex < coverageCount;
+                coverageIndex++
+            ) {
+
+                var selectedCell =
+                    occupiedCells[
+                        Math.floor(
+                            coverageIndex *
+                            occupiedCells.length /
+                            coverageCount
+                        )
+                    ];
+
                 result.push(
-                    buckets[cell][0]
+                    buckets[selectedCell][0]
                 );
 
             }
@@ -1028,11 +1079,13 @@
 
     function easeOutCubic(t) {
 
+        var inverse =
+            1 - t;
+
         return 1 -
-            Math.pow(
-                1 - t,
-                3
-            );
+            inverse *
+            inverse *
+            inverse;
 
     }
 
@@ -1048,11 +1101,14 @@
 
         }
 
+        var inverse =
+            2 -
+            2 * t;
+
         return 1 -
-            Math.pow(
-                -2 * t + 2,
-                3
-            ) / 2;
+            inverse *
+            inverse *
+            inverse / 2;
 
     }
 
@@ -1855,6 +1911,7 @@
                  * are travelling.
                  */
                 var microMove =
+                    !isMobileViewport &&
                     travelT < 1
                         ? Math.sin(
                             now /
@@ -1980,14 +2037,14 @@
             if (width <= 480) {
 
                 targetCount =
-                    1200;
+                    600;
 
             }
 
             else if (width <= 640) {
 
                 targetCount =
-                    1500;
+                    850;
 
             }
 

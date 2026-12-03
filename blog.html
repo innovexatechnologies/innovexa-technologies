@@ -33,15 +33,33 @@
 				document.body.appendChild(document.importNode(indexDocument.querySelector('.site-footer'), true));
 
 				const demoContent = document.getElementById('demoContent');
-				demoContent.addEventListener('load', () => {
-					demoContent.style.height = `${demoContent.contentDocument.documentElement.scrollHeight}px`;
-				});
+				const syncDemoContentHeight = () => {
+					const demoDocument = demoContent.contentDocument;
+					if (!demoDocument || !demoDocument.documentElement) return;
+					const documentHeight = Math.max(
+						demoDocument.documentElement.scrollHeight,
+						demoDocument.body ? demoDocument.body.scrollHeight : 0
+					);
+					demoContent.style.height = `${documentHeight}px`;
+				};
+				demoContent.addEventListener('load', syncDemoContentHeight);
+				syncDemoContentHeight();
+				window.addEventListener('resize', syncDemoContentHeight);
 
 				const backToTop = document.importNode(indexDocument.querySelector('#backToTop'), true);
 				document.body.appendChild(backToTop);
 
 				const menuToggle = document.getElementById('menuToggle');
 				const mainNav = document.getElementById('mainNav');
+				const currentPage = window.location.pathname.replace(/\/+$/, '').split('/').pop().replace(/\.html?$/i, '') || 'index';
+				mainNav.querySelectorAll('a[href]').forEach(link => {
+					const href = link.getAttribute('href').split(/[?#]/)[0].replace(/\/+$/, '').split('/').pop().replace(/\.html?$/i, '') || 'index';
+					if (href === currentPage) {
+						link.classList.add('active');
+						link.setAttribute('aria-current', 'page');
+					}
+				});
+
 				menuToggle.addEventListener('click', () => {
 					menuToggle.classList.toggle('active');
 					mainNav.classList.toggle('open');

@@ -9,12 +9,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="css/responsive.css">
   <style>
+    #services-header{position:sticky;top:0;z-index:1000}
     .services-back-to-top{position:fixed;right:24px;bottom:24px;width:52px;height:52px;border:0;border-radius:50%;background:linear-gradient(135deg,#8fe8ff 0%,#4ba2ff 42%,#5b6dff 100%);color:#04121c;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px -14px rgba(91,109,255,.8),inset 0 1px 0 rgba(255,255,255,.48),inset 0 -4px 12px rgba(22,80,170,.4);opacity:0;pointer-events:none;cursor:pointer;transform:translateY(18px) scale(.92) perspective(600px) rotateX(22deg);transition:opacity .25s ease,transform .25s ease,box-shadow .25s ease;z-index:100}
     .services-back-to-top.is-visible{opacity:1;pointer-events:auto;transform:translateY(0) scale(1) perspective(600px) rotateX(0)}
     .services-back-to-top:hover{transform:translateY(-4px) scale(1.04) perspective(600px) rotateX(8deg);box-shadow:0 18px 34px -12px rgba(91,109,255,.95),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -4px 14px rgba(34,76,184,.42)}
     .services-back-to-top svg{width:20px;height:20px}
     @media (max-width:600px){.services-back-to-top{right:16px;bottom:16px;width:46px;height:46px}}
     @media (prefers-reduced-motion:reduce){.services-back-to-top{transition:none}.services-back-to-top:hover{transform:none}}
+    @media (max-width:600px){#services-footer .footer-top{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+    @media (max-width:600px){#services-footer .footer-social{flex-wrap:nowrap!important;width:max-content;max-width:100%;gap:clamp(4px,1.4vw,6px)}#services-footer .footer-social a{flex:0 0 clamp(22px,8vw,34px);width:clamp(22px,8vw,34px);height:clamp(22px,8vw,34px)}#services-footer .footer-contact li:first-child{white-space:nowrap;gap:6px;font-size:clamp(10px,calc(5vw - 6px),12px)}}
   </style>
 </head>
 <body>
@@ -98,7 +101,47 @@
               document.head.appendChild(style);
             }
 
-            document.getElementById('services-header').appendChild(header.cloneNode(true));
+            var headerHost = document.getElementById('services-header');
+            headerHost.appendChild(header.cloneNode(true));
+
+            var nav = headerHost.querySelector('#mainNav');
+            var toggle = headerHost.querySelector('#menuToggle');
+            var currentPage = window.location.pathname.replace(/\/+$/, '').split('/').pop().replace(/\.html?$/i, '') || 'index';
+            if (nav) {
+              nav.querySelectorAll('a[href]').forEach(function (link) {
+                var href = link.getAttribute('href').split(/[?#]/)[0].replace(/\/+$/, '').split('/').pop().replace(/\.html?$/i, '') || 'index';
+                if (href === currentPage) {
+                  link.classList.add('active');
+                  link.setAttribute('aria-current', 'page');
+                }
+              });
+            }
+
+            if (nav && toggle) {
+              toggle.addEventListener('click', function () {
+                var isOpen = nav.classList.toggle('open');
+                toggle.classList.toggle('active', isOpen);
+                toggle.classList.toggle('open', isOpen);
+                toggle.classList.toggle('is-open', isOpen);
+                toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+              });
+
+              nav.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', function () {
+                  nav.classList.remove('open');
+                  toggle.classList.remove('active', 'open', 'is-open');
+                  toggle.setAttribute('aria-expanded', 'false');
+                });
+              });
+
+              document.addEventListener('click', function (event) {
+                if (nav.classList.contains('open') && !headerHost.contains(event.target)) {
+                  nav.classList.remove('open');
+                  toggle.classList.remove('active', 'open', 'is-open');
+                  toggle.setAttribute('aria-expanded', 'false');
+                }
+              });
+            }
 
             return footer;
           });
