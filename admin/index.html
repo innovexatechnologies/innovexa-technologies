@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin Panel | Innovexa Technologies</title>
+  <link rel="icon" type="image/jpeg" href="/assets/head.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+  <!-- ================= AUTH / SETUP GATE ================= -->
+  <section id="authView" class="auth-screen">
+    <div class="auth-grid-bg" aria-hidden="true"></div>
+    <div id="authContainer" class="auth-container">
+
+      <!-- Sign In Card -->
+      <div class="auth-card">
+        <div class="auth-brand">
+          <img src="/assets/logo.jpg" alt="Innovexa Technologies">
+          <div class="auth-brand-title">
+            <strong>INNOVEXA</strong>
+            <span>Admin Studio</span>
+          </div>
+        </div>
+
+        <h1>Sign in to Admin</h1>
+        <p class="auth-subtitle">Manage portfolio cards, blog articles, and client review approvals.</p>
+
+        <div id="authAlert" class="alert alert-error" hidden></div>
+
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="loginEmail">Admin Email</label>
+            <input id="loginEmail" class="input" type="email" autocomplete="email" placeholder="admin@innovexa.com" required>
+          </div>
+
+          <div class="field">
+            <label for="loginPassword">Password</label>
+            <div class="input-with-action">
+              <input id="loginPassword" class="input" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+              <button type="button" id="togglePasswordBtn" class="input-action-btn" aria-label="Toggle password visibility">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="width:100%;margin-top:6px;">
+            <span>Sign In to Dashboard</span>
+          </button>
+        </form>
+
+        <div class="auth-footer-links">
+          <a href="/">← Back to Website</a>
+          <button type="button" id="toggleConfigDrawerBtn" class="btn btn-ghost btn-sm">Supabase Settings</button>
+        </div>
+      </div>
+
+      <!-- Optional Supabase Quick Setup Card (shown when keys are missing or toggled) -->
+      <div id="setupCard" class="auth-card" hidden>
+        <div class="auth-brand">
+          <div class="stat-icon cyan" style="width:44px;height:44px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          </div>
+          <div class="auth-brand-title">
+            <strong>Supabase Connection</strong>
+            <span>Quick Setup</span>
+          </div>
+        </div>
+
+        <p class="auth-subtitle" style="margin-bottom:16px;">
+          Paste your Supabase Project URL &amp; Anon Key to connect right away, or save them permanently inside <code>js/supabase-config.js</code>.
+        </p>
+
+        <form id="quickConfigForm">
+          <div class="field">
+            <label for="cfgUrl">Project URL</label>
+            <input id="cfgUrl" class="input" type="url" placeholder="https://xyzcompany.supabase.co" required>
+          </div>
+          <div class="field">
+            <label for="cfgKey">Anon Public Key</label>
+            <input id="cfgKey" class="input" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." required>
+          </div>
+          <div class="field">
+            <label for="cfgBucket">Storage Bucket</label>
+            <input id="cfgBucket" class="input" type="text" value="innovexa-media" required>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-secondary">Save Connection (Browser)</button>
+            <button type="button" id="resetConfigBtn" class="btn btn-ghost btn-sm">Reset Override</button>
+          </div>
+        </form>
+
+        <ol class="setup-steps">
+          <li>Run <code>admin/schema.sql</code> in Supabase SQL Editor.</li>
+          <li>Create an admin user in Supabase <strong>Authentication → Users</strong>.</li>
+          <li>Insert that user's UUID into <code>public.admin_users</code>.</li>
+        </ol>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= ADMIN APPLICATION SHELL ================= -->
+  <div id="appView" class="admin-shell" hidden>
+    <aside id="sidebar" class="sidebar" aria-label="Admin Navigation">
+      <div class="sidebar-brand">
+        <img src="/assets/logo.jpg" alt="Innovexa Logo">
+        <div>
+          <strong>INNOVEXA</strong>
+          <span>Admin Studio</span>
+        </div>
+      </div>
+
+      <div class="sidebar-label">Workspace</div>
+      <nav class="nav-list">
+        <button type="button" class="nav-item active" data-tab="overview">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            Overview
+          </span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="portfolio">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+            Portfolio Cards
+          </span>
+          <span id="navPortfolioCount" class="nav-count">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="blogs">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            Blog Posts
+          </span>
+          <span id="navBlogsCount" class="nav-count">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-tab="reviews">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Reviews Queue
+          </span>
+          <span id="navPendingCount" class="nav-count">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-user-pill">
+          <div id="adminAvatar" class="admin-avatar">IA</div>
+          <div class="admin-user-meta">
+            <strong id="adminEmailDisplay">admin@innovexa.com</strong>
+            <span>Verified Admin</span>
+          </div>
+        </div>
+        <button type="button" id="signOutBtn" class="btn btn-secondary btn-sm" style="width:100%;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sign Out
+        </button>
+      </div>
+    </aside>
+    <div id="sidebarBackdrop" class="sidebar-backdrop" hidden></div>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle sidebar">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="topbar-title">
+            <h2 id="topbarTitle">Dashboard Overview</h2>
+            <p id="topbarSubtitle">Monitor live content and approve client reviews</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="conn-pill"><span class="conn-dot"></span>Supabase Live</span>
+          <button type="button" id="refreshAllBtn" class="btn btn-secondary btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Refresh
+          </button>
+          <a id="viewWebsiteBtn" href="/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            View Website
+          </a>
+        </div>
+      </header>
+
+      <main class="content-body">
+
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview" class="tab-panel">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-card-top">
+                <span class="stat-label">Pending Reviews</span>
+                <div class="stat-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+              </div>
+              <div id="statPendingReviews" class="stat-value">0</div>
+              <div class="stat-sub">Waiting for your approval</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-card-top">
+                <span class="stat-label">Approved Reviews</span>
+                <div class="stat-icon emerald"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+              </div>
+              <div id="statApprovedReviews" class="stat-value">0</div>
+              <div id="statAvgRating" class="stat-sub">Average rating: 5.0 ★</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-card-top">
+                <span class="stat-label">Portfolio Cards</span>
+                <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div>
+              </div>
+              <div id="statPortfolioCount" class="stat-value">0</div>
+              <div id="statPortfolioSub" class="stat-sub">0 published on website</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-card-top">
+                <span class="stat-label">Blog Articles</span>
+                <div class="stat-icon cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+              </div>
+              <div id="statBlogsCount" class="stat-value">0</div>
+              <div id="statBlogsSub" class="stat-sub">0 published articles</div>
+            </div>
+          </div>
+
+          <div class="dashboard-split">
+            <div class="panel-card panel-pending">
+              <div class="panel-head">
+                <div>
+                  <h3>Pending Review Approvals</h3>
+                  <p class="panel-sub">New user reviews appear here until you approve them</p>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" data-goto-tab="reviews">Open Full Queue</button>
+              </div>
+              <div id="overviewPendingList" class="overview-pending-body"></div>
+              <div id="overviewPendingFoot" class="panel-foot"></div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-head">
+                <div>
+                  <h3>Quick Actions</h3>
+                  <p class="panel-sub">Create or publish content</p>
+                </div>
+              </div>
+              <div class="qa-list">
+                <button type="button" id="qaAddProject" class="qa-item">
+                  <span class="qa-icon blue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                  </span>
+                  <span class="qa-text">
+                    <strong>New Portfolio Card</strong>
+                    <small>Add project with external link</small>
+                  </span>
+                  <span class="qa-arrow">→</span>
+                </button>
+
+                <button type="button" id="qaAddBlog" class="qa-item">
+                  <span class="qa-icon cyan">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                  </span>
+                  <span class="qa-text">
+                    <strong>New Blog Article</strong>
+                    <small>Write &amp; publish journal post</small>
+                  </span>
+                  <span class="qa-arrow">→</span>
+                </button>
+
+                <button type="button" id="qaAddReview" class="qa-item">
+                  <span class="qa-icon emerald">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  </span>
+                  <span class="qa-text">
+                    <strong>Add Client Review</strong>
+                    <small>Create verified testimonial</small>
+                  </span>
+                  <span class="qa-arrow">→</span>
+                </button>
+              </div>
+
+              <div class="summary-block">
+                <h4>Recent Content Summary</h4>
+                <div id="overviewRecentSummary" class="summary-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: PORTFOLIO -->
+        <section id="tab-portfolio" class="tab-panel" hidden>
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input id="portfolioSearch" class="input" type="search" placeholder="Search projects, tags, category...">
+              </div>
+              <div class="filter-pills" id="portfolioFilterPills">
+                <button type="button" class="pill-btn active" data-filter="all">All</button>
+                <button type="button" class="pill-btn" data-filter="published">Published</button>
+                <button type="button" class="pill-btn" data-filter="draft">Hidden</button>
+              </div>
+            </div>
+            <button type="button" id="addPortfolioBtn" class="btn btn-primary">+ Add Portfolio Card</button>
+          </div>
+          <div id="portfolioAdminGrid" class="portfolio-admin-grid"></div>
+        </section>
+
+        <!-- TAB 3: BLOGS -->
+        <section id="tab-blogs" class="tab-panel" hidden>
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input id="blogSearch" class="input" type="search" placeholder="Search title, slug, author...">
+              </div>
+              <select id="blogCategoryFilter" class="select" style="width:auto;min-width:155px;">
+                <option value="all">All Categories</option>
+                <option value="engineering">Engineering</option>
+                <option value="product">Product</option>
+                <option value="design">Design</option>
+                <option value="culture">Culture</option>
+                <option value="data">Data</option>
+                <option value="security">Security</option>
+              </select>
+              <div class="filter-pills" id="blogStatusPills">
+                <button type="button" class="pill-btn active" data-filter="all">All</button>
+                <button type="button" class="pill-btn" data-filter="published">Published</button>
+                <button type="button" class="pill-btn" data-filter="draft">Drafts</button>
+                <button type="button" class="pill-btn" data-filter="featured">Featured</button>
+              </div>
+            </div>
+            <button type="button" id="addBlogBtn" class="btn btn-primary">+ New Blog Post</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Article</th>
+                  <th>Category</th>
+                  <th>Published Date</th>
+                  <th>Visibility</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="blogTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 4: REVIEWS MODERATION -->
+        <section id="tab-reviews" class="tab-panel" hidden>
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <div class="filter-pills" id="reviewStatusPills">
+                <button type="button" class="pill-btn active" data-status="pending">Pending (<span id="pillCountPending">0</span>)</button>
+                <button type="button" class="pill-btn" data-status="approved">Approved (<span id="pillCountApproved">0</span>)</button>
+                <button type="button" class="pill-btn" data-status="rejected">Rejected (<span id="pillCountRejected">0</span>)</button>
+                <button type="button" class="pill-btn" data-status="all">All (<span id="pillCountAll">0</span>)</button>
+              </div>
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input id="reviewSearch" class="input" type="search" placeholder="Search reviewer, company, text...">
+              </div>
+              <select id="reviewRatingFilter" class="select" style="width:auto;min-width:140px;" aria-label="Filter by star rating">
+                <option value="all">All Ratings</option>
+                <option value="5">5 Stars</option>
+                <option value="4">4 Stars</option>
+                <option value="low">3 Stars &amp; Below</option>
+              </select>
+            </div>
+            <button type="button" id="addReviewBtn" class="btn btn-primary">+ Add Review</button>
+          </div>
+          <div id="reviewsAdminList" class="reviews-admin-list"></div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= PORTFOLIO EDITOR MODAL ================= -->
+  <div id="portfolioModal" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="portfolioModalTitle">
+      <div class="modal-header">
+        <h3 id="portfolioModalTitle">Add Portfolio Card</h3>
+        <button type="button" class="btn btn-ghost btn-icon-only" data-close-modal="portfolioModal" aria-label="Close">✕</button>
+      </div>
+      <form id="portfolioForm">
+        <div class="modal-body">
+          <div class="editor-split">
+            <div>
+              <input type="hidden" id="pfId">
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="pfTitle">Project Title * <small>Max 50 chars</small></label>
+                  <input id="pfTitle" class="input" type="text" maxlength="50" placeholder="e.g. Soul Voice" required>
+                </div>
+                <div class="field">
+                  <label for="pfCodeLabel">Card Label <small>e.g. APP / 03</small></label>
+                  <input id="pfCodeLabel" class="input" type="text" maxlength="16" placeholder="APP / 01" value="APP / 01">
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="pfCategory">Category</label>
+                  <input id="pfCategory" class="input" type="text" maxlength="32" placeholder="App Development" value="App Development">
+                </div>
+                <div class="field">
+                  <label for="pfStatusBadge">Status Badge</label>
+                  <input id="pfStatusBadge" class="input" type="text" maxlength="20" placeholder="Live" value="Live">
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="pfProjectUrl">Project / External Link URL *</label>
+                <input id="pfProjectUrl" class="input" type="url" placeholder="https://play.google.com/store/apps/..." required>
+              </div>
+
+              <div class="field">
+                <label for="pfDescription">Description * <small>20–140 chars (keeps cards uniform)</small></label>
+                <textarea id="pfDescription" class="textarea" rows="3" minlength="20" maxlength="140" placeholder="Short overview of what was built and its impact..." required></textarea>
+                <div class="field-meta-row">
+                  <span>Fits 2–3 lines cleanly on every card</span>
+                  <span id="pfDescCount" class="char-badge">0 / 140</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Card Cover Image * <small>Exact 764 × 544 px required</small></label>
+                <div id="pfUploadZone" class="upload-zone">
+                  <input id="pfFileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                  <button type="button" id="pfPickFileBtn" class="btn btn-secondary btn-sm">Upload Cover Image (764 × 544 px)</button>
+                  <p id="pfUploadStatus">Drag &amp; drop or choose a file. Any size other than 764 × 544 px will be rejected.</p>
+                  <span id="pfDimBadge" class="upload-spec-pill">Required: 764 × 544 px · PNG / JPG / WebP</span>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="pfImageUrl">Image URL * <small>Auto-filled on upload</small></label>
+                  <input id="pfImageUrl" class="input" type="text" placeholder="https://... or assets/portfolio/..." required>
+                </div>
+                <div class="field">
+                  <label for="pfArtTheme">Background Theme</label>
+                  <select id="pfArtTheme" class="select">
+                    <option value="project-art-one">Deep Ocean Blue</option>
+                    <option value="project-art-two">Royal Indigo</option>
+                    <option value="project-art-three">Emerald Teal</option>
+                    <option value="project-art-four">Warm Amber</option>
+                    <option value="project-art-five">Arctic Cyan</option>
+                    <option value="project-art-six">Cosmic Violet</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="switch-row">
+                <div class="switch-row-text">
+                  <strong>Publish on Official Website</strong>
+                  <small>Visible immediately on the Portfolio page</small>
+                </div>
+                <label class="toggle">
+                  <input id="pfPublished" type="checkbox" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="preview-box">
+              <div class="preview-label">
+                <span>Live Card Preview</span>
+                <span>764 × 544</span>
+              </div>
+              <div id="pfLivePreview"></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="portfolioModal">Cancel</button>
+          <button type="submit" id="pfSaveBtn" class="btn btn-primary">Save Portfolio Card</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= BLOG EDITOR MODAL ================= -->
+  <div id="blogModal" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="blogModalTitle">
+      <div class="modal-header">
+        <h3 id="blogModalTitle">New Blog Post</h3>
+        <button type="button" class="btn btn-ghost btn-icon-only" data-close-modal="blogModal" aria-label="Close">✕</button>
+      </div>
+      <form id="blogForm">
+        <div class="modal-body">
+          <input type="hidden" id="blId">
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="blTitle">Article Title *</label>
+              <input id="blTitle" class="input" type="text" placeholder="Designing software that stays simple..." required>
+            </div>
+            <div class="field">
+              <label for="blSlug">URL Slug *</label>
+              <input id="blSlug" class="input" type="text" placeholder="designing-software-simple" required>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="blCategory">Category *</label>
+              <select id="blCategory" class="select">
+                <option value="engineering">Engineering</option>
+                <option value="product">Product</option>
+                <option value="design">Design</option>
+                <option value="culture">Culture</option>
+                <option value="data">Data</option>
+                <option value="security">Security</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="blAuthor">Author Name</label>
+              <input id="blAuthor" class="input" type="text" value="Innovexa Team">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="blReadTime">Read Time</label>
+              <input id="blReadTime" class="input" type="text" value="5 min read" placeholder="5 min read">
+            </div>
+            <div class="field">
+              <label for="blDate">Published Date</label>
+              <input id="blDate" class="input" type="date">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="blExcerpt">Short Excerpt *</label>
+            <textarea id="blExcerpt" class="textarea" rows="2" placeholder="One or two compelling sentences shown on the blog card..." required></textarea>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label>Cover Image <small>Optional</small></label>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input id="blFileInput" type="file" accept="image/*" hidden>
+                <button type="button" id="blPickFileBtn" class="btn btn-secondary btn-sm">Upload Cover</button>
+                <input id="blCoverUrl" class="input" type="text" placeholder="Image URL (optional)">
+              </div>
+            </div>
+            <div class="field">
+              <label for="blVisualTheme">Card Visual Theme</label>
+              <select id="blVisualTheme" class="select">
+                <option value="image-engineering">Engineering</option>
+                <option value="image-product">Product</option>
+                <option value="image-design">Design</option>
+                <option value="image-culture">Culture</option>
+                <option value="image-data">Data</option>
+                <option value="image-security">Security</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="blContent">
+              Full Article Content *
+              <span class="filter-pills" style="padding:2px;">
+                <button type="button" class="pill-btn active" id="blWriteModeBtn" style="padding:4px 10px;font-size:0.75rem;">Write</button>
+                <button type="button" class="pill-btn" id="blPreviewModeBtn" style="padding:4px 10px;font-size:0.75rem;">Preview</button>
+              </span>
+            </label>
+            <div id="blWriteWrap">
+              <div class="md-toolbar">
+                <button type="button" data-md="## ">H2 Heading</button>
+                <button type="button" data-md="**bold text**">Bold</button>
+                <button type="button" data-md="> ">Quote</button>
+                <button type="button" data-md="- ">Bullet</button>
+              </div>
+              <textarea id="blContent" class="textarea" rows="8" placeholder="Write your full article here. Blank lines separate paragraphs; ## starts a heading; > starts a quote..." required></textarea>
+            </div>
+            <div id="blPreviewWrap" class="blog-preview-article" hidden></div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="switch-row">
+              <div class="switch-row-text">
+                <strong>Publish Article</strong>
+                <small>Show on Blog page (`blog.html`)</small>
+              </div>
+              <label class="toggle">
+                <input id="blPublished" type="checkbox" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="switch-row">
+              <div class="switch-row-text">
+                <strong>Hero Featured Article</strong>
+                <small>Highlight in the top Blog Hero stage</small>
+              </div>
+              <label class="toggle">
+                <input id="blFeatured" type="checkbox">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="switch-row" style="margin-top:12px;">
+            <div class="switch-row-text">
+              <strong>Include in Top Journal Carousel</strong>
+              <small>Appears in the rotating editorial spotlight carousel</small>
+            </div>
+            <label class="toggle">
+              <input id="blCarousel" type="checkbox">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="blogModal">Cancel</button>
+          <button type="submit" id="blSaveBtn" class="btn btn-primary">Save Blog Post</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= REVIEW EDITOR MODAL ================= -->
+  <div id="reviewModal" class="modal-backdrop" hidden>
+    <div class="modal-dialog modal-sm" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
+      <div class="modal-header">
+        <h3 id="reviewModalTitle">Edit Review</h3>
+        <button type="button" class="btn btn-ghost btn-icon-only" data-close-modal="reviewModal" aria-label="Close">✕</button>
+      </div>
+      <form id="reviewForm">
+        <div class="modal-body">
+          <input type="hidden" id="rvId">
+          <div class="field">
+            <label for="rvName">Client Name * <small>Max 50 chars</small></label>
+            <input id="rvName" class="input" type="text" maxlength="50" required>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="rvRole">Role / Title</label>
+              <input id="rvRole" class="input" type="text" maxlength="40" placeholder="Founder / Product Lead">
+            </div>
+            <div class="field">
+              <label for="rvCompany">Company</label>
+              <input id="rvCompany" class="input" type="text" maxlength="40" placeholder="Optional">
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="rvService">Service Type</label>
+              <select id="rvService" class="select">
+                <option value="Product & Web">Product &amp; Web</option>
+                <option value="App Development">App Development</option>
+                <option value="Web Development">Web Development</option>
+                <option value="UI/UX Design">UI/UX Design</option>
+                <option value="AI & Automation">AI &amp; Automation</option>
+                <option value="Shopify / E-commerce">Shopify / E-commerce</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rvRating">Star Rating</label>
+              <select id="rvRating" class="select">
+                <option value="5">5 Stars ★★★★★</option>
+                <option value="4">4 Stars ★★★★☆</option>
+                <option value="3">3 Stars ★★★☆☆</option>
+                <option value="2">2 Stars ★★☆☆☆</option>
+                <option value="1">1 Star ★☆☆☆☆</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="rvText">Review Message * <small>15–220 chars</small></label>
+            <textarea id="rvText" class="textarea" rows="4" minlength="15" maxlength="220" required></textarea>
+            <div class="field-meta-row">
+              <span>Fits 3–4 lines cleanly on website cards</span>
+              <span id="rvTextCount" class="char-badge">0 / 220</span>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="rvStatus">Approval Status</label>
+              <select id="rvStatus" class="select">
+                <option value="pending">Pending</option>
+                <option value="approved">Approved (Public)</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rvEmail">Email <small>Private</small></label>
+              <input id="rvEmail" class="input" type="email" placeholder="client@company.com">
+            </div>
+          </div>
+          <div class="field">
+            <label for="rvNotes">Internal Admin Notes <small>Never shown publicly</small></label>
+            <input id="rvNotes" class="input" type="text" placeholder="Verification notes...">
+          </div>
+          <div class="switch-row">
+            <div class="switch-row-text">
+              <strong>Feature This Review</strong>
+              <small>Pin near the top of the Reviews page</small>
+            </div>
+            <label class="toggle">
+              <input id="rvFeatured" type="checkbox">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="reviewModal">Cancel</button>
+          <button type="submit" id="rvSaveBtn" class="btn btn-primary">Save Review</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= BLOG QUICK PREVIEW MODAL ================= -->
+  <div id="blogViewModal" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="blogViewTitle">
+      <div class="modal-header">
+        <h3 id="blogViewTitle">Article Preview</h3>
+        <button type="button" class="btn btn-ghost btn-icon-only" data-close-modal="blogViewModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="blogViewContent" class="blog-preview-article" style="max-height:none;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="blogViewModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CONFIRM MODAL ================= -->
+  <div id="confirmModal" class="modal-backdrop" hidden>
+    <div class="modal-dialog modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="modal-header">
+        <h3 id="confirmTitle">Confirm Action</h3>
+        <button type="button" class="btn btn-ghost btn-icon-only" data-close-modal="confirmModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="margin:0;color:var(--text-main);"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="confirmModal">Cancel</button>
+        <button type="button" id="confirmProceedBtn" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOASTS ================= -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="/js/supabase-config.js"></script>
+  <script src="/js/supabase-client.js"></script>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

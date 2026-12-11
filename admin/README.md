@@ -1,0 +1,37 @@
+# Supabase Setup Guide — Innovexa Technologies
+
+Follow these 4 quick steps to connect your website and Admin Panel to Supabase:
+
+## 1. Run the SQL Schema
+1. Open your Supabase project dashboard → **SQL Editor** → **New query**.
+2. Copy and paste the full contents of `admin/schema.sql` and click **Run**.
+   This creates:
+   - Tables: `admin_users`, `portfolio_projects`, `blog_posts`, `reviews`
+   - Row Level Security (RLS) policies + private `reviewer_email` protection
+   - Public Storage bucket: `innovexa-media`
+   - Initial seed data matching your current website
+
+## 2. Create Your Admin Account
+1. In Supabase Dashboard → **Authentication** → **Users** → **Add user** → Create your admin email & password (check **Auto Confirm User**).
+2. Copy the new user's **UUID** from the Users table.
+3. Run this SQL in **SQL Editor** (replace with your UUID and email):
+   ```sql
+   insert into public.admin_users (user_id, email, full_name)
+   values ('YOUR-USER-UUID-HERE', 'your-admin@innovexa.com', 'Innovexa Admin');
+   ```
+
+## 3. Add Your Supabase Keys to the Website
+Open `js/supabase-config.js` and paste your **Project URL** and **Anon (public) Key** (from Supabase Dashboard → **Project Settings** → **API**):
+```js
+window.INNOVEXA_SUPABASE_CONFIG = {
+  url: 'https://YOUR_PROJECT_REF.supabase.co',
+  anonKey: 'YOUR_SUPABASE_ANON_KEY',
+  mediaBucket: 'innovexa-media'
+};
+```
+
+## 4. Open Your Website & Admin Panel
+- Public Portfolio: `projects.html`
+- Public Blog: `blog.html`
+- Public Reviews (Submit + Approved Reviews): `reviews.html`
+- **Admin Panel:** `admin/index.html` (or `/admin`)

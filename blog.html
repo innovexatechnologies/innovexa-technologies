@@ -13,12 +13,69 @@
 			min-height: 100vh;
 			border: 0;
 		}
+		.blog-reader-backdrop {
+			position: fixed;
+			inset: 0;
+			z-index: 2000;
+			background: rgba(4, 6, 12, 0.85);
+			backdrop-filter: blur(10px);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: 20px;
+			overflow-y: auto;
+		}
+		.blog-reader-backdrop[hidden] { display: none !important; }
+		.blog-reader-dialog {
+			width: min(100%, 820px);
+			max-height: 90vh;
+			overflow-y: auto;
+			background: #0b1124;
+			border: 1px solid rgba(198, 206, 224, 0.22);
+			border-radius: 20px;
+			padding: 32px;
+			color: #e5ebf5;
+			box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78);
+			position: relative;
+		}
+		.blog-reader-close {
+			position: sticky;
+			top: 0;
+			float: right;
+			width: 38px;
+			height: 38px;
+			border-radius: 10px;
+			border: 1px solid rgba(255, 255, 255, 0.16);
+			background: #121b38;
+			color: #fff;
+			font-size: 16px;
+			cursor: pointer;
+		}
+		.blog-reader-close:hover { background: #1d2b56; }
+		.reader-prose h2 { margin: 22px 0 10px; color: #f3f6fc; font-size: 1.3rem; }
+		.reader-prose p { margin: 0 0 14px; }
+		.reader-prose blockquote {
+			margin: 18px 0;
+			padding: 14px 18px;
+			border-left: 3px solid #4d86ff;
+			background: rgba(47, 107, 255, 0.1);
+			border-radius: 0 10px 10px 0;
+			color: #eef3fc;
+		}
+		.reader-prose ul { margin: 0 0 16px; padding-left: 22px; list-style: disc; }
+		.reader-prose li { margin-bottom: 6px; }
 	</style>
 </head>
 <body>
 	<main>
 		<iframe id="demoContent" src="demo.html" title="Innovexa Blog"></iframe>
 	</main>
+	<div id="blogReaderModal" class="blog-reader-backdrop" hidden>
+		<div class="blog-reader-dialog" role="dialog" aria-modal="true" aria-label="Blog article reader">
+			<button type="button" id="blogReaderClose" class="blog-reader-close" aria-label="Close article">✕</button>
+			<div id="blogReaderBody"></div>
+		</div>
+	</div>
 	<script>
 		fetch('index.html')
 			.then(response => response.text())
@@ -42,9 +99,31 @@
 					);
 					demoContent.style.height = `${documentHeight}px`;
 				};
-				demoContent.addEventListener('load', syncDemoContentHeight);
+				demoContent.addEventListener('load', () => {
+					syncDemoContentHeight();
+					const demoDocument = demoContent.contentDocument;
+					if (demoDocument && demoContent.contentWindow && demoContent.contentWindow.ResizeObserver) {
+						const ro = new demoContent.contentWindow.ResizeObserver(syncDemoContentHeight);
+						ro.observe(demoDocument.documentElement);
+						if (demoDocument.body) ro.observe(demoDocument.body);
+					}
+				});
 				syncDemoContentHeight();
 				window.addEventListener('resize', syncDemoContentHeight);
+
+				const readerModal = document.getElementById('blogReaderModal');
+				const readerBody = document.getElementById('blogReaderBody');
+				const readerClose = document.getElementById('blogReaderClose');
+				window.addEventListener('message', (event) => {
+					if (event.origin !== window.location.origin) return;
+					if (event.data && event.data.type === 'innovexa-open-article') {
+						readerBody.innerHTML = event.data.html || '';
+						readerModal.hidden = false;
+					}
+				});
+				readerClose.addEventListener('click', () => { readerModal.hidden = true; });
+				readerModal.addEventListener('click', (e) => { if (e.target === readerModal) readerModal.hidden = true; });
+				document.addEventListener('keydown', (e) => { if (e.key === 'Escape') readerModal.hidden = true; });
 
 				const backToTop = document.importNode(indexDocument.querySelector('#backToTop'), true);
 				document.body.appendChild(backToTop);

@@ -1,10 +1,22 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Projects | Innovexa Technologies</title><meta name="description" content="Projects â€” Innovexa Technologies.">
+<title>Projects | Innovexa Technologies</title><meta name="description" content="Projects — Innovexa Technologies.">
 <link rel="icon" type="image/jpeg" href="assets/head.jpeg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/projects.css"><style>
 .back-to-top{position:fixed;right:24px;bottom:24px;width:52px;height:52px;border:0;border-radius:50%;background:linear-gradient(135deg,#8fe8ff 0%,#4ba2ff 42%,#5b6dff 100%);color:#04121c;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px -14px rgba(91,109,255,.8),inset 0 1px 0 rgba(255,255,255,.48),inset 0 -4px 12px rgba(22,80,170,.4);opacity:0;pointer-events:none;cursor:pointer;transform:translateY(18px) scale(.92) perspective(600px) rotateX(22deg);transition:opacity .25s ease,transform .25s ease,box-shadow .25s ease;z-index:100}.back-to-top.visible{opacity:1;pointer-events:auto;transform:translateY(0) scale(1) perspective(600px) rotateX(0)}.back-to-top:hover{transform:translateY(-4px) scale(1.04) perspective(600px) rotateX(8deg);box-shadow:0 18px 34px -12px rgba(91,109,255,.95),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -4px 14px rgba(34,76,184,.42)}.back-to-top svg{width:20px;height:20px}@media (max-width:600px){.back-to-top{right:16px;bottom:16px;width:46px;height:46px}}@media (prefers-reduced-motion:reduce){.back-to-top{transition:none}.back-to-top:hover{transform:none}}
+.project-grid{align-items:stretch}
+.project-card{display:flex;flex-direction:column;height:100%}
+.project-art{width:100%;height:auto!important;aspect-ratio:764 / 544;overflow:hidden;flex-shrink:0}
+.project-art img{width:100%;height:100%;object-fit:cover;display:block}
+.project-art-has-img{height:auto;aspect-ratio:764 / 544}.project-art-has-img:before,.project-art-has-img:after{content:none}
+.project-copy{display:flex;flex-direction:column;flex:1}
+.project-copy h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.project-copy p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:14px}
+.project-copy b{margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.project-visit-link{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-family:var(--font-mono);font-size:.76rem;color:var(--blue-300);letter-spacing:.04em}
+.project-copy p+.project-visit-link{margin-top:auto;padding-top:12px}
+.project-card:hover .project-visit-link{color:#fff}
 </style></head><body>
 <!-- <header class="site-header" id="header">
   <div class="container header-inner">
@@ -29,8 +41,8 @@
 <div id="shared-shell"></div>
 <main><section class="services"><div class="container"><div class="section-head reveal"><p class="eyebrow">Selected Projects</p><h1>Digital work designed to perform beautifully.</h1><p>A frontend showcase of product, web, automation and security-focused work.</p></div>
 <div class="project-grid">
-<a class="project-card reveal" href="https://play.google.com/store/apps/details?id=com.innovexa.soul_voice" target="_blank" rel="noopener noreferrer" aria-label="Open Soul Voice on Google Play in a new tab"><div class="project-art project-art-one"><img src="assets/portfolio/app/soul_voice_764x544_fixed.png" alt="Soul Voice quotes app preview"></div><div class="project-copy"><span>APP / 01</span><small>App Development Â· Live</small><h3>Soul Voice</h3><p>A daily dose of quotes for every mood, from motivation and self-love to life, success, and relationships.</p><b>Daily Quotes Â· Categories Â· Favorites</b></div></a>
-<a class="project-card reveal" style="--reveal-i:1" href="https://play.google.com/store/apps/details?id=com.inovexa.dice_roll" target="_blank" rel="noopener noreferrer" aria-label="Open Dice Roll on Google Play in a new tab"><div class="project-art project-art-two"><img src="assets/portfolio/diceroll_764x544_header_icon.png" alt="Dice Roll app preview"></div><div class="project-copy"><span>APP / 02</span><small>App Development Â· Live</small><h3>Dice Roll</h3><p>Roll virtual dice in an instant for board games, friendly challenges, or a quick and easy decision.</p><b>Virtual Dice Â· Random Rolls Â· Mobile App</b></div></a>
+<a class="project-card reveal" href="https://play.google.com/store/apps/details?id=com.innovexa.soul_voice" target="_blank" rel="noopener noreferrer" aria-label="Open Soul Voice on Google Play in a new tab"><div class="project-art project-art-one"><img src="assets/portfolio/app/soul_voice_764x544_fixed.png" alt="Soul Voice quotes app preview"></div><div class="project-copy"><span>APP / 01</span><small>App Development · Live</small><h3>Soul Voice</h3><p>A daily dose of quotes for every mood, from motivation and self-love to life, success, and relationships.</p><b>Daily Quotes · Categories · Favorites</b><span class="project-visit-link">Visit Project ↗</span></div></a>
+<a class="project-card reveal" style="--reveal-i:1" href="https://play.google.com/store/apps/details?id=com.inovexa.dice_roll" target="_blank" rel="noopener noreferrer" aria-label="Open Dice Roll on Google Play in a new tab"><div class="project-art project-art-two"><img src="assets/portfolio/diceroll_764x544_header_icon.png" alt="Dice Roll app preview"></div><div class="project-copy"><span>APP / 02</span><small>App Development · Live</small><h3>Dice Roll</h3><p>Roll virtual dice in an instant for board games, friendly challenges, or a quick and easy decision.</p><b>Virtual Dice · Random Rolls · Mobile App</b><span class="project-visit-link">Visit Project ↗</span></div></a>
 </div></div></section></main><button type="button" id="backToTop" class="back-to-top" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg></button><footer class="site-footer">
   <div class="container footer-grid">
     <div class="footer-brand">
@@ -87,4 +99,4 @@
   });
   observer.observe(footerRoot, { childList: true, subtree: true });
 })();
-</script><script src="js/script.js"></script></body></html>
+</script><script src="js/supabase-config.js"></script><script src="js/supabase-client.js"></script><script src="js/projects-page.js"></script><script src="js/script.js"></script></body></html>
