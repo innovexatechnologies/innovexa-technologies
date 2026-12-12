@@ -22,7 +22,8 @@
       blogSearch: '',
       reviewStatus: 'pending',
       reviewSearch: '',
-      reviewRating: 'all'
+      reviewRating: 'all',
+      reviewCategory: 'all'
     },
     confirmAction: null
   };
@@ -327,8 +328,8 @@
       subtitle: 'Monitor live content and approve client reviews'
     },
     portfolio: {
-      title: 'Portfolio Cards',
-      subtitle: 'Add, edit and publish portfolio cards with external links'
+      title: 'Product Cards',
+      subtitle: 'Add, edit and publish product cards with external links'
     },
     blogs: {
       title: 'Blog Articles',
@@ -343,6 +344,7 @@
   function closeMobileSidebar() {
     $('sidebar').classList.remove('is-open');
     if ($('sidebarBackdrop')) $('sidebarBackdrop').hidden = true;
+    document.body.style.overflow = '';
   }
 
   function switchTab(tab) {
@@ -374,6 +376,7 @@
   $('mobileMenuBtn').addEventListener('click', function () {
     var open = $('sidebar').classList.toggle('is-open');
     if ($('sidebarBackdrop')) $('sidebarBackdrop').hidden = !open;
+    document.body.style.overflow = open ? 'hidden' : '';
   });
 
   if ($('sidebarBackdrop')) {
@@ -489,7 +492,7 @@
             '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:6px;flex-wrap:wrap;">' +
               '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
                 '<strong style="color:var(--text-bright);">' + esc(r.reviewer_name) + '</strong>' +
-                '<span class="badge badge-neutral">' + esc(r.service_type) + '</span>' +
+                '<span class="badge ' + (r.service_type === 'Student Review' ? 'badge-student' : 'badge-neutral') + '">' + esc(r.service_type) + '</span>' +
               '</div>' +
               '<span class="stars-display">' + '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating) + '</span>' +
             '</div>' +
@@ -527,7 +530,7 @@
     var latestProject = state.projects.length ? state.projects[state.projects.length - 1] : null;
     var latestBlog = state.blogs[0];
     $('overviewRecentSummary').innerHTML =
-      '<div class="summary-row"><span>Latest Portfolio</span><strong>' + esc(latestProject ? latestProject.title : 'None yet') + '</strong></div>' +
+      '<div class="summary-row"><span>Latest Product</span><strong>' + esc(latestProject ? latestProject.title : 'None yet') + '</strong></div>' +
       '<div class="summary-row"><span>Latest Blog</span><strong>' + esc(latestBlog ? latestBlog.title : 'None yet') + '</strong></div>' +
       '<div class="summary-row"><span>Reviews Live</span><strong>' + approved.length + ' approved / ' + pending.length + ' pending</strong></div>';
   }
@@ -562,9 +565,9 @@
     if (!items.length) {
       grid.innerHTML =
         '<div class="empty-state" style="grid-column:1/-1;">' +
-          '<h4>No portfolio cards found</h4>' +
-          '<p>Add your first project card with an external link to showcase it on the website.</p>' +
-          '<button type="button" id="emptyAddPfBtn" class="btn btn-primary">+ Add Portfolio Card</button>' +
+          '<h4>No product cards found</h4>' +
+          '<p>Add your first product card with an external link to showcase it on the website.</p>' +
+          '<button type="button" id="emptyAddPfBtn" class="btn btn-primary">+ Add Product Card</button>' +
         '</div>';
       var emptyBtn = $('emptyAddPfBtn');
       if (emptyBtn) emptyBtn.addEventListener('click', function () { openPortfolioModal(); });
@@ -619,7 +622,7 @@
             showToast(res.error.message, 'error');
             return;
           }
-          showToast(proj.is_published ? 'Project hidden from website' : 'Project published live', 'success');
+          showToast(proj.is_published ? 'Product hidden from website' : 'Product published live', 'success');
           await loadAllData();
         });
       });
@@ -637,7 +640,7 @@
         var proj = state.projects.find(function (x) { return x.id === btn.dataset.delPf; });
         if (!proj) return;
         openConfirm(
-          'Delete Portfolio Card',
+          'Delete Product Card',
           'Are you sure you want to permanently delete "' + proj.title + '"?',
           'Delete Card',
           async function () {
@@ -647,7 +650,7 @@
               return;
             }
             await resequenceRemainingProjects(proj.id);
-            showToast('Portfolio card deleted', 'success');
+            showToast('Product card deleted', 'success');
             await loadAllData();
           }
         );
@@ -750,11 +753,11 @@
   }
 
   function updatePortfolioPreview() {
-    var title = $('pfTitle').value.trim() || 'Project Title';
+    var title = $('pfTitle').value.trim() || 'Product Title';
     var code = $('pfCodeLabel').value.trim() || 'APP / 01';
     var cat = $('pfCategory').value.trim() || 'App Development';
     var badge = $('pfStatusBadge').value.trim() || 'Live';
-    var desc = $('pfDescription').value.trim() || 'Your project summary will appear here.';
+    var desc = $('pfDescription').value.trim() || 'Your product summary will appear here.';
     var imgSrc = resolvePreviewImg($('pfImageUrl').value);
 
     $('pfLivePreview').innerHTML =
@@ -769,13 +772,13 @@
           '<div class="admin-project-meta">' + esc(cat) + ' · ' + esc(badge) + '</div>' +
           '<h4>' + esc(title) + '</h4>' +
           '<p>' + esc(desc) + '</p>' +
-          '<span style="margin-top:auto;padding-top:8px;font-family:var(--font-mono);font-size:0.74rem;color:var(--blue-300);">Visit Project ↗</span>' +
+          '<span style="margin-top:auto;padding-top:8px;font-family:var(--font-mono);font-size:0.74rem;color:var(--blue-300);">View Product ↗</span>' +
         '</div>' +
       '</div>';
   }
 
   function openPortfolioModal(proj) {
-    $('portfolioModalTitle').textContent = proj ? 'Edit Portfolio Card' : 'Add Portfolio Card';
+    $('portfolioModalTitle').textContent = proj ? 'Edit Product Card' : 'Add Product Card';
     $('pfId').value = proj ? proj.id : '';
     $('pfTitle').value = proj ? proj.title : '';
     $('pfCodeLabel').value = proj ? proj.code_label : 'APP / ' + String(state.projects.length + 1).padStart(2, '0');
@@ -895,11 +898,11 @@
     var resolvedImageUrl = resolvePreviewImg(rawImageUrl);
 
     if (!title || title.length > MAX_PF_TITLE) {
-      showToast('Project title must be between 1 and ' + MAX_PF_TITLE + ' characters.', 'error');
+      showToast('Product title must be between 1 and ' + MAX_PF_TITLE + ' characters.', 'error');
       return;
     }
     if (!projectUrl) {
-      showToast('Please enter a valid http/https Project URL.', 'error');
+      showToast('Please enter a valid http/https Product URL.', 'error');
       return;
     }
     if (desc.length < MIN_PF_DESC || desc.length > MAX_PF_DESC) {
@@ -948,13 +951,13 @@
         : await state.client.from('portfolio_projects').insert([payload]);
       if (res.error) throw res.error;
       closeModal('portfolioModal');
-      showToast(id ? 'Portfolio card updated!' : 'Portfolio card created!', 'success');
+      showToast(id ? 'Product card updated!' : 'Product card created!', 'success');
       await loadAllData();
     } catch (err) {
-      showToast(err.message || 'Could not save portfolio card.', 'error');
+      showToast(err.message || 'Could not save product card.', 'error');
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Save Portfolio Card';
+      btn.textContent = 'Save Product Card';
     }
   });
 
@@ -1262,10 +1265,13 @@
     var container = $('reviewsAdminList');
     var status = state.filters.reviewStatus;
     var ratingFilter = state.filters.reviewRating;
+    var categoryFilter = state.filters.reviewCategory;
     var q = state.filters.reviewSearch.toLowerCase();
 
     var items = state.reviews.filter(function (r) {
       if (status !== 'all' && r.status !== status) return false;
+      if (categoryFilter === 'client-only' && r.service_type === 'Student Review') return false;
+      if (categoryFilter !== 'all' && categoryFilter !== 'client-only' && r.service_type !== categoryFilter) return false;
       if (ratingFilter === '5' && Number(r.rating) !== 5) return false;
       if (ratingFilter === '4' && Number(r.rating) !== 4) return false;
       if (ratingFilter === 'low' && Number(r.rating) > 3) return false;
@@ -1302,7 +1308,7 @@
             '</div>' +
             '<div class="review-badges">' +
               '<span class="stars-display" aria-label="' + esc(r.rating) + ' out of 5 stars">' + stars + '</span>' +
-              '<span class="badge badge-neutral">' + esc(r.service_type) + '</span>' +
+              '<span class="badge ' + (r.service_type === 'Student Review' ? 'badge-student' : 'badge-neutral') + '">' + esc(r.service_type) + '</span>' +
               (r.is_featured ? '<span class="badge badge-info">Featured</span>' : '') +
               '<span class="badge ' + badgeClass + '" style="text-transform:capitalize;">' + esc(r.status) + '</span>' +
             '</div>' +
@@ -1402,6 +1408,14 @@
     }
   }
 
+  function syncAdminReviewPlaceholders() {
+    var isStudent = $('rvService').value === 'Student Review';
+    $('rvRole').placeholder = isStudent ? 'Course / Program (e.g. Web Dev)' : 'Founder / Product Lead';
+    $('rvCompany').placeholder = isStudent ? 'Batch (e.g. Batch 2026)' : 'Optional';
+  }
+
+  $('rvService').addEventListener('change', syncAdminReviewPlaceholders);
+
   function openReviewModal(rv) {
     $('reviewModalTitle').textContent = rv ? 'Edit / Moderate Review' : 'Add Verified Review';
     $('rvId').value = rv ? rv.id : '';
@@ -1415,6 +1429,7 @@
     $('rvEmail').value = rv ? (rv.reviewer_email || '') : '';
     $('rvNotes').value = rv ? (rv.admin_notes || '') : '';
     $('rvFeatured').checked = rv ? Boolean(rv.is_featured) : false;
+    syncAdminReviewPlaceholders();
     updateReviewTextCounter();
     openModal('reviewModal');
   }
@@ -1437,6 +1452,11 @@
     renderReviewsList();
   });
 
+  $('reviewCategoryFilter').addEventListener('change', function (e) {
+    state.filters.reviewCategory = e.target.value;
+    renderReviewsList();
+  });
+
   $('reviewRatingFilter').addEventListener('change', function (e) {
     state.filters.reviewRating = e.target.value;
     renderReviewsList();
@@ -1456,11 +1476,13 @@
       return;
     }
     var status = $('rvStatus').value;
+    var selectedService = $('rvService').value;
+    var defaultRole = selectedService === 'Student Review' ? 'Course Student' : 'Client';
     var payload = {
       reviewer_name: reviewerName,
-      reviewer_role: $('rvRole').value.trim() || 'Client',
+      reviewer_role: $('rvRole').value.trim() || defaultRole,
       company: $('rvCompany').value.trim() || null,
-      service_type: $('rvService').value,
+      service_type: selectedService,
       rating: parseInt($('rvRating').value, 10) || 5,
       review_text: reviewText,
       status: status,

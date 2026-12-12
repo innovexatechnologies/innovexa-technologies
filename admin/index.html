@@ -29,7 +29,7 @@
         </div>
 
         <h1>Sign in to Admin</h1>
-        <p class="auth-subtitle">Manage portfolio cards, blog articles, and client review approvals.</p>
+        <p class="auth-subtitle">Manage product cards, blog articles, and client review approvals.</p>
 
         <div id="authAlert" class="alert alert-error" hidden></div>
 
@@ -128,7 +128,7 @@
         <button type="button" class="nav-item" data-tab="portfolio">
           <span class="nav-item-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
-            Portfolio Cards
+            Product Cards
           </span>
           <span id="navPortfolioCount" class="nav-count">0</span>
         </button>
@@ -179,9 +179,9 @@
         </div>
         <div class="topbar-actions">
           <span class="conn-pill"><span class="conn-dot"></span>Supabase Live</span>
-          <button type="button" id="refreshAllBtn" class="btn btn-secondary btn-sm">
+          <button type="button" id="refreshAllBtn" class="btn btn-secondary btn-sm" aria-label="Refresh dashboard">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-            Refresh
+            <span class="hide-on-xs">Refresh</span>
           </button>
           <a id="viewWebsiteBtn" href="/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
@@ -215,7 +215,7 @@
 
             <div class="stat-card">
               <div class="stat-card-top">
-                <span class="stat-label">Portfolio Cards</span>
+                <span class="stat-label">Product Cards</span>
                 <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div>
               </div>
               <div id="statPortfolioCount" class="stat-value">0</div>
@@ -258,8 +258,8 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
                   </span>
                   <span class="qa-text">
-                    <strong>New Portfolio Card</strong>
-                    <small>Add project with external link</small>
+                    <strong>New Product Card</strong>
+                    <small>Add product with external link</small>
                   </span>
                   <span class="qa-arrow">→</span>
                 </button>
@@ -301,7 +301,7 @@
             <div class="toolbar-group">
               <div class="search-box">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input id="portfolioSearch" class="input" type="search" placeholder="Search projects, tags, category...">
+                <input id="portfolioSearch" class="input" type="search" placeholder="Search products, category...">
               </div>
               <div class="filter-pills" id="portfolioFilterPills">
                 <button type="button" class="pill-btn active" data-filter="all">All</button>
@@ -309,7 +309,7 @@
                 <button type="button" class="pill-btn" data-filter="draft">Hidden</button>
               </div>
             </div>
-            <button type="button" id="addPortfolioBtn" class="btn btn-primary">+ Add Portfolio Card</button>
+            <button type="button" id="addPortfolioBtn" class="btn btn-primary">+ Add Product Card</button>
           </div>
           <div id="portfolioAdminGrid" class="portfolio-admin-grid"></div>
         </section>
@@ -371,6 +371,17 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input id="reviewSearch" class="input" type="search" placeholder="Search reviewer, company, text...">
               </div>
+              <select id="reviewCategoryFilter" class="select" style="width:auto;min-width:165px;" aria-label="Filter by review category">
+                <option value="all">All Categories</option>
+                <option value="Student Review">Student Reviews</option>
+                <option value="client-only">Client Reviews Only</option>
+                <option value="Product & Web">Product &amp; Web</option>
+                <option value="App Development">App Development</option>
+                <option value="Web Development">Web Development</option>
+                <option value="UI/UX Design">UI/UX Design</option>
+                <option value="AI & Automation">AI &amp; Automation</option>
+                <option value="Shopify / E-commerce">Shopify / E-commerce</option>
+              </select>
               <select id="reviewRatingFilter" class="select" style="width:auto;min-width:140px;" aria-label="Filter by star rating">
                 <option value="all">All Ratings</option>
                 <option value="5">5 Stars</option>
@@ -391,7 +402,7 @@
   <div id="portfolioModal" class="modal-backdrop" hidden>
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="portfolioModalTitle">
       <div class="modal-header">
-        <h3 id="portfolioModalTitle">Add Portfolio Card</h3>
+        <h3 id="portfolioModalTitle">Add Product Card</h3>
         <button type="button" class="btn btn-ghost btn-icon-only" data-close-modal="portfolioModal" aria-label="Close">✕</button>
       </div>
       <form id="portfolioForm">
@@ -401,7 +412,7 @@
               <input type="hidden" id="pfId">
               <div class="form-grid-2">
                 <div class="field">
-                  <label for="pfTitle">Project Title * <small>Max 50 chars</small></label>
+                  <label for="pfTitle">Product Title * <small>Max 50 chars</small></label>
                   <input id="pfTitle" class="input" type="text" maxlength="50" placeholder="e.g. Soul Voice" required>
                 </div>
                 <div class="field">
@@ -422,7 +433,7 @@
               </div>
 
               <div class="field">
-                <label for="pfProjectUrl">Project / External Link URL *</label>
+                <label for="pfProjectUrl">Product / External Link URL *</label>
                 <input id="pfProjectUrl" class="input" type="url" placeholder="https://play.google.com/store/apps/..." required>
               </div>
 
@@ -466,7 +477,7 @@
               <div class="switch-row">
                 <div class="switch-row-text">
                   <strong>Publish on Official Website</strong>
-                  <small>Visible immediately on the Portfolio page</small>
+                  <small>Visible immediately on the Products page</small>
                 </div>
                 <label class="toggle">
                   <input id="pfPublished" type="checkbox" checked>
@@ -486,7 +497,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-close-modal="portfolioModal">Cancel</button>
-          <button type="submit" id="pfSaveBtn" class="btn btn-primary">Save Portfolio Card</button>
+          <button type="submit" id="pfSaveBtn" class="btn btn-primary">Save Product Card</button>
         </div>
       </form>
     </div>
@@ -550,7 +561,7 @@
           <div class="form-grid-2">
             <div class="field">
               <label>Cover Image <small>Optional</small></label>
-              <div style="display:flex;gap:8px;align-items:center;">
+              <div class="upload-inline-row">
                 <input id="blFileInput" type="file" accept="image/*" hidden>
                 <button type="button" id="blPickFileBtn" class="btn btn-secondary btn-sm">Upload Cover</button>
                 <input id="blCoverUrl" class="input" type="text" placeholder="Image URL (optional)">
@@ -658,7 +669,7 @@
           </div>
           <div class="form-grid-2">
             <div class="field">
-              <label for="rvService">Service Type</label>
+              <label for="rvService">Category / Service</label>
               <select id="rvService" class="select">
                 <option value="Product & Web">Product &amp; Web</option>
                 <option value="App Development">App Development</option>
@@ -666,6 +677,7 @@
                 <option value="UI/UX Design">UI/UX Design</option>
                 <option value="AI & Automation">AI &amp; Automation</option>
                 <option value="Shopify / E-commerce">Shopify / E-commerce</option>
+                <option value="Student Review">Student Review (Courses)</option>
               </select>
             </div>
             <div class="field">

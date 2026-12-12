@@ -38,7 +38,7 @@
           '<h3>' + esc(project.title) + '</h3>' +
           '<p>' + esc(project.description) + '</p>' +
           (tagsText ? '<b>' + esc(tagsText) + '</b>' : '') +
-          '<span class="project-visit-link">Visit Project ↗</span>' +
+          '<span class="project-visit-link">View Product ↗</span>' +
         '</div>' +
       '</a>'
     );
@@ -52,7 +52,7 @@
       if (!projects.length) {
         grid.innerHTML =
           '<div style="grid-column:1/-1;text-align:center;padding:48px 20px;border:1px dashed var(--line-strong);border-radius:16px;color:var(--silver-dim);">' +
-            '<p>No published portfolio projects yet. Add projects from the Admin Panel.</p>' +
+            '<p>No published products yet. Add products from the Admin Panel.</p>' +
           '</div>';
         return;
       }

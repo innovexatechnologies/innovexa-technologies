@@ -21,14 +21,14 @@
     <section class="reviews-hero">
       <div class="container reviews-hero-grid">
         <div class="reveal in-view">
-          <p class="eyebrow">Client Voices</p>
-          <h1>Trust built through thoughtful digital delivery.</h1>
+          <p class="eyebrow">Client &amp; Student Voices</p>
+          <h1>Trust built through thoughtful digital delivery &amp; training.</h1>
           <p class="reviews-hero-lead">
-            Real feedback from founders, product teams, and partners who built web platforms, mobile apps, and AI workflows with Innovexa Technologies.
+            Real feedback from founders, product teams, and course students who built platforms or trained in software development with Innovexa Technologies.
           </p>
           <div class="reviews-hero-actions">
             <a href="#write-review" class="btn btn-primary">Write a Review</a>
-            <a href="projects.html" class="btn btn-ghost">Explore Portfolio</a>
+            <a href="products.html" class="btn btn-ghost">Explore Products</a>
           </div>
         </div>
 
@@ -39,7 +39,7 @@
           </div>
           <div id="totalReviewsCount" class="rating-summary-meta">3 approved reviews</div>
           <p class="rating-summary-note">
-            Every submitted review is verified by the Innovexa team before publishing so prospective clients see authentic, helpful feedback.
+            Every submitted client and student review is verified by the Innovexa team before publishing so visitors see authentic, helpful feedback.
           </p>
         </aside>
       </div>
@@ -51,11 +51,12 @@
         <div class="reviews-toolbar">
           <div>
             <p class="eyebrow" style="margin-bottom:6px;">Verified Testimonials</p>
-            <h2 style="font-size:clamp(1.4rem,2.5vw,1.9rem);">What clients say about working with us</h2>
+            <h2 style="font-size:clamp(1.4rem,2.5vw,1.9rem);">What clients &amp; students say about us</h2>
           </div>
 
-          <div id="reviewsFilterBar" class="reviews-filter-pills" role="group" aria-label="Filter reviews by service">
+          <div id="reviewsFilterBar" class="reviews-filter-pills" role="group" aria-label="Filter reviews by category">
             <button type="button" class="rv-filter-btn active" data-service="all">All</button>
+            <button type="button" class="rv-filter-btn is-student-pill" data-service="Student Review">Student Reviews</button>
             <button type="button" class="rv-filter-btn" data-service="Product & Web">Product &amp; Web</button>
             <button type="button" class="rv-filter-btn" data-service="App Development">App Development</button>
             <button type="button" class="rv-filter-btn" data-service="Web Development">Web Development</button>
@@ -118,17 +119,17 @@
       <div class="container submit-review-grid">
         <div class="submit-review-copy reveal">
           <p class="eyebrow">Share Your Experience</p>
-          <h2>Worked with Innovexa? Leave a review.</h2>
+          <h2>Worked with or trained at Innovexa? Leave a review.</h2>
           <p>
-            Your feedback helps future partners understand what it feels like to build with us. Every submission goes through a quick verification before appearing on this page.
+            Whether you partnered with us on a digital product or completed a course with our instructors, your feedback helps future clients and students decide with confidence.
           </p>
 
           <div class="moderation-steps">
             <div class="mod-step">
               <b>01</b>
               <div class="mod-step-copy">
-                <strong>Rate &amp; Share</strong>
-                <span>Select a star rating and describe your project experience.</span>
+                <strong>Choose Category &amp; Rate</strong>
+                <span>Pick Client or Course Student, rate your experience, and share your story.</span>
               </div>
             </div>
             <div class="mod-step">
@@ -150,7 +151,7 @@
 
         <div class="review-form-card reveal" style="--reveal-i:1">
           <div class="review-form-head">
-            <h3>Submit a Client Review</h3>
+            <h3 id="reviewFormTitle">Submit a Review</h3>
             <span class="review-form-badge">Verified Feedback</span>
           </div>
 
@@ -158,6 +159,14 @@
             <div class="hp-field" aria-hidden="true">
               <label for="reviewWebsiteHp">Website</label>
               <input id="reviewWebsiteHp" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="form-field">
+              <label>Review Type</label>
+              <div id="reviewAudienceSwitch" class="audience-switch" role="group" aria-label="Choose reviewer type">
+                <button type="button" class="audience-btn is-active" data-audience="client">Client / Partner</button>
+                <button type="button" class="audience-btn" data-audience="student">Course Student</button>
+              </div>
             </div>
 
             <div class="form-field">
@@ -181,18 +190,18 @@
                 <input id="reviewerName" type="text" maxlength="50" placeholder="e.g. Ayesha Khan" required>
               </div>
               <div class="form-field">
-                <label for="reviewerRole">Role / Title <span class="label-hint">Optional</span></label>
+                <label id="roleFieldLabel" for="reviewerRole">Role / Title <span class="label-hint">Optional</span></label>
                 <input id="reviewerRole" type="text" maxlength="40" placeholder="e.g. Founder, Product Lead">
               </div>
             </div>
 
             <div class="form-row">
               <div class="form-field">
-                <label for="reviewerCompany">Company <span class="label-hint">Optional</span></label>
+                <label id="companyFieldLabel" for="reviewerCompany">Company <span class="label-hint">Optional</span></label>
                 <input id="reviewerCompany" type="text" maxlength="40" placeholder="e.g. Horizon Labs">
               </div>
               <div class="form-field">
-                <label for="reviewService">Service Worked On</label>
+                <label id="serviceFieldLabel" for="reviewService">Service / Category</label>
                 <select id="reviewService">
                   <option value="Product & Web">Product &amp; Web</option>
                   <option value="App Development">App Development</option>
@@ -200,6 +209,7 @@
                   <option value="UI/UX Design">UI/UX Design</option>
                   <option value="AI & Automation">AI &amp; Automation</option>
                   <option value="Shopify / E-commerce">Shopify / E-commerce</option>
+                  <option value="Student Review">Student Review (Courses)</option>
                 </select>
               </div>
             </div>

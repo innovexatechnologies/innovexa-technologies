@@ -151,6 +151,11 @@
   box-shadow: 0 8px 20px -8px var(--blue-glow);
 }
 
+.rv-filter-btn.is-student-pill.active {
+  background: linear-gradient(135deg, #0ea5e9, #10b981);
+  border-color: rgba(16, 185, 129, 0.7);
+}
+
 /* Review Cards */
 .review-page-grid {
   display: grid;
@@ -207,6 +212,20 @@
   background: rgba(47, 107, 255, 0.14);
   border: 1px solid rgba(77, 134, 255, 0.28);
   color: var(--blue-300);
+}
+
+.review-service-pill.is-student {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.36);
+  color: #6ee7b7;
+}
+
+.review-card.is-student-card {
+  border-color: rgba(52, 211, 153, 0.24);
+}
+
+.review-card.is-student-card:hover {
+  border-color: rgba(52, 211, 153, 0.5);
 }
 
 .review-card-quote {
@@ -434,6 +453,46 @@
   background-position: right 12px center;
   padding-right: 38px;
   cursor: pointer;
+}
+
+/* Audience Segmented Switch */
+.audience-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  border-radius: var(--radius-s);
+  background: rgba(5, 7, 13, 0.78);
+  border: 1px solid rgba(198, 206, 224, 0.16);
+}
+
+.audience-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--silver-dim);
+  padding: 9px 12px;
+  border-radius: 7px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease), border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+
+.audience-btn:hover {
+  color: var(--silver-bright);
+}
+
+.audience-btn.is-active {
+  background: rgba(47, 107, 255, 0.2);
+  border-color: rgba(77, 134, 255, 0.45);
+  color: var(--silver-bright);
+  box-shadow: 0 6px 16px -8px var(--blue-glow);
+}
+
+.audience-btn[data-audience="student"].is-active {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #a7f3d0;
+  box-shadow: 0 6px 16px -8px rgba(16, 185, 129, 0.35);
 }
 
 /* Star Picker */

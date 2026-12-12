@@ -7,7 +7,8 @@
 /services   /services.html   200
 /contact    /contact.html    200
 /reviews    /reviews.html    200
-/projects   /projects.html   200
+/products   /products.html   200
+/projects   /products.html   301
 /blog       /blog.html       200
 /admin      /admin/index.html 200
 /admin/     /admin/index.html 200

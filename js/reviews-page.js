@@ -17,6 +17,69 @@
   var allApprovedReviews = [];
   var activeServiceFilter = 'all';
 
+  /* ---------- Audience Mode Switch (Client vs Course Student) ---------- */
+  var audienceBtns = document.querySelectorAll('.audience-btn');
+  var serviceSelect = document.getElementById('reviewService');
+  var roleFieldLabel = document.getElementById('roleFieldLabel');
+  var companyFieldLabel = document.getElementById('companyFieldLabel');
+  var roleInput = document.getElementById('reviewerRole');
+  var companyInput = document.getElementById('reviewerCompany');
+  var formTitleEl = document.getElementById('reviewFormTitle');
+  var lastClientService = 'Product & Web';
+
+  function syncReviewFormMode(mode, keepDropdown) {
+    var isStudent = mode === 'student';
+    audienceBtns.forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.dataset.audience === mode);
+    });
+
+    if (formTitleEl) {
+      formTitleEl.textContent = isStudent ? 'Submit a Student Review' : 'Submit a Client Review';
+    }
+    if (roleFieldLabel) {
+      roleFieldLabel.innerHTML = (isStudent ? 'Course / Program' : 'Role / Title') + ' <span class="label-hint">Optional</span>';
+    }
+    if (companyFieldLabel) {
+      companyFieldLabel.innerHTML = (isStudent ? 'Batch / Track' : 'Company') + ' <span class="label-hint">Optional</span>';
+    }
+    if (roleInput) {
+      roleInput.placeholder = isStudent ? 'e.g. Full-Stack Web / Flutter' : 'e.g. Founder, Product Lead';
+    }
+    if (companyInput) {
+      companyInput.placeholder = isStudent ? 'e.g. Batch 2026' : 'e.g. Horizon Labs';
+    }
+    if (reviewTextarea) {
+      reviewTextarea.placeholder = isStudent
+        ? 'Share what you learned, mentor support, hands-on projects, and your course experience...'
+        : 'Tell us about communication, quality of delivery, and the results...';
+    }
+    if (serviceSelect && !keepDropdown) {
+      if (isStudent) {
+        if (serviceSelect.value !== 'Student Review') lastClientService = serviceSelect.value || 'Product & Web';
+        serviceSelect.value = 'Student Review';
+      } else if (serviceSelect.value === 'Student Review') {
+        serviceSelect.value = lastClientService || 'Product & Web';
+      }
+    }
+  }
+
+  audienceBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      syncReviewFormMode(btn.dataset.audience, false);
+    });
+  });
+
+  if (serviceSelect) {
+    serviceSelect.addEventListener('change', function () {
+      if (serviceSelect.value === 'Student Review') {
+        syncReviewFormMode('student', true);
+      } else {
+        lastClientService = serviceSelect.value;
+        syncReviewFormMode('client', true);
+      }
+    });
+  }
+
   /* ---------- Interactive Star Picker ---------- */
   var ratingInput = document.getElementById('reviewRating');
   var starButtons = document.querySelectorAll('.star-btn');
@@ -78,8 +141,17 @@
       return;
     }
     var avg = (reviews.reduce(function (sum, r) { return sum + Number(r.rating || 5); }, 0) / reviews.length).toFixed(1);
+    var studentCount = reviews.filter(function (r) { return r.service_type === 'Student Review'; }).length;
+    var clientCount = reviews.length - studentCount;
     if (avgEl) avgEl.innerHTML = esc(avg) + ' <small>/ 5</small>';
-    if (countEl) countEl.textContent = reviews.length + ' approved ' + (reviews.length === 1 ? 'review' : 'reviews');
+    if (countEl) {
+      var baseText = reviews.length + ' approved ' + (reviews.length === 1 ? 'review' : 'reviews');
+      if (studentCount > 0 && clientCount > 0) {
+        countEl.textContent = baseText + ' · ' + clientCount + ' client · ' + studentCount + ' student';
+      } else {
+        countEl.textContent = baseText;
+      }
+    }
     var rounded = Math.round(Number(avg));
     if (starsEl) starsEl.textContent = '★'.repeat(rounded) + '☆'.repeat(5 - rounded);
   }
@@ -87,19 +159,21 @@
   function renderReviewCard(review, idx) {
     var rating = Math.max(1, Math.min(5, Number(review.rating) || 5));
     var stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
-    var initials = (review.reviewer_name || 'C')
+    var isStudent = review.service_type === 'Student Review';
+    var initials = (review.reviewer_name || (isStudent ? 'S' : 'C'))
       .split(/\s+/)
       .slice(0, 2)
       .map(function (part) { return part[0] || ''; })
       .join('')
       .toUpperCase();
-    var roleText = [review.reviewer_role, review.company].filter(Boolean).join(' · ') || 'Verified Client';
+    var roleFallback = isStudent ? 'Course Student' : 'Verified Client';
+    var roleText = [review.reviewer_role, review.company].filter(Boolean).join(' · ') || roleFallback;
 
     return (
-      '<article class="review-card reveal in-view' + (review.is_featured ? ' is-featured' : '') + '" style="--reveal-i:' + idx + '">' +
+      '<article class="review-card reveal in-view' + (review.is_featured ? ' is-featured' : '') + (isStudent ? ' is-student-card' : '') + '" style="--reveal-i:' + idx + '">' +
         '<div class="review-card-top">' +
           '<div class="stars" aria-label="' + rating + ' out of 5 stars">' + stars + '</div>' +
-          '<span class="review-service-pill">' + esc(review.service_type || 'Product & Web') + '</span>' +
+          '<span class="review-service-pill' + (isStudent ? ' is-student' : '') + '">' + esc(review.service_type || 'Product & Web') + '</span>' +
         '</div>' +
         '<p class="review-card-quote">“' + esc(review.review_text) + '”</p>' +
         '<div class="review-card-author">' +
@@ -209,9 +283,10 @@
       submitBtn.textContent = 'Submitting...';
 
       try {
+        var defaultRole = service === 'Student Review' ? 'Course Student' : 'Client';
         await DB.submitPublicReview({
           reviewer_name: name,
-          reviewer_role: role || 'Client',
+          reviewer_role: role || defaultRole,
           company: company,
           service_type: service,
           rating: rating,
@@ -220,6 +295,7 @@
         });
 
         form.reset();
+        syncReviewFormMode(service === 'Student Review' ? 'student' : 'client', false);
         ratingInput.value = '5';
         paintStars(5, 'is-active');
         if (starLabel) starLabel.textContent = RATING_LABELS[5];

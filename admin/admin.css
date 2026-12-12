@@ -54,6 +54,7 @@ html, body {
   font-size: 15px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 a {
@@ -227,6 +228,12 @@ img {
   background: rgba(255, 255, 255, 0.06);
   color: var(--text-main);
   border-color: var(--line);
+}
+
+.badge-student {
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.35);
 }
 
 /* ---------- Auth Screen ---------- */
@@ -755,6 +762,7 @@ img {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  overflow-x: hidden;
 }
 
 .topbar {
@@ -1232,6 +1240,30 @@ img {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+}
+
+.admin-project-thumb-badges .badge {
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.48);
+  font-weight: 600;
+}
+
+.admin-project-thumb-badges .badge-neutral {
+  background: rgba(5, 8, 18, 0.88);
+  color: #f8fafc;
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.admin-project-thumb-badges .badge-success {
+  background: rgba(6, 44, 24, 0.92);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.65);
+}
+
+.admin-project-thumb-badges .badge-pending {
+  background: rgba(48, 28, 4, 0.92);
+  color: #fde047;
+  border-color: rgba(251, 191, 36, 0.65);
 }
 
 .admin-project-body {
@@ -1760,6 +1792,17 @@ img {
   to { opacity: 1; transform: translateY(0); }
 }
 
+.upload-inline-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.upload-inline-row .input {
+  min-width: 0;
+  flex: 1;
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1120px) {
   .stats-grid {
@@ -1771,6 +1814,9 @@ img {
   .dashboard-split,
   .editor-split {
     grid-template-columns: 1fr;
+  }
+  .preview-box {
+    position: static;
   }
 }
 
@@ -1786,7 +1832,10 @@ img {
     left: 0;
     top: 0;
     bottom: 0;
-    width: 268px;
+    height: 100vh;
+    height: 100dvh;
+    width: min(280px, 84vw);
+    overflow-y: auto;
     transform: translateX(-105%);
     transition: transform 0.25s var(--ease);
   }
@@ -1796,9 +1845,12 @@ img {
   }
   .mobile-menu-btn {
     display: grid;
+    flex-shrink: 0;
   }
   .topbar {
-    padding: 0 16px;
+    padding: 10px 16px;
+    height: auto;
+    min-height: 62px;
   }
   .content-body {
     padding: 18px 16px 36px;
@@ -1806,18 +1858,226 @@ img {
   .conn-pill {
     display: none;
   }
+  .modal-dialog {
+    max-height: calc(100vh - 28px);
+    max-height: calc(100dvh - 28px);
+  }
+}
+
+@media (max-width: 720px) {
+  .topbar-subtitle,
+  #topbarSubtitle {
+    display: none;
+  }
+  .topbar-title h2 {
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .table-wrap {
+    background: transparent;
+    border: 0;
+    overflow: visible;
+  }
+  .data-table,
+  .data-table tbody {
+    display: block;
+    width: 100%;
+  }
+  .data-table thead {
+    display: none;
+  }
+  .data-table tr {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    margin-bottom: 12px;
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+  .data-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0;
+    border-bottom: 0;
+    width: 100%;
+  }
+  .data-table td:first-child {
+    display: block;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .data-table td[colspan] {
+    display: block;
+    border-bottom: 0;
+    padding: 24px 8px !important;
+    text-align: center;
+  }
+  .table-actions {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    padding-top: 6px;
+  }
+  .table-actions .btn {
+    flex: 1 1 auto;
+  }
 }
 
 @media (max-width: 620px) {
-  .stats-grid,
   .portfolio-admin-grid,
   .form-grid-2 {
     grid-template-columns: 1fr;
   }
-  .table-wrap {
-    overflow-x: auto;
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
-  .data-table {
-    min-width: 640px;
+  .stat-card {
+    padding: 15px 14px;
+  }
+  .stat-value {
+    font-size: 1.55rem;
+  }
+  .panel-card {
+    padding: 16px;
+  }
+  .panel-head {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .toolbar-group {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .toolbar > .btn {
+    width: 100%;
+  }
+  .search-box {
+    min-width: 0;
+    width: 100%;
+  }
+  .toolbar-group .select {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .filter-pills {
+    width: 100%;
+  }
+  .pill-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 7px 9px;
+    font-size: 0.78rem;
+  }
+  .review-mod-card {
+    padding: 15px;
+  }
+  .review-mod-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .review-mod-footer > div:last-child {
+    width: 100%;
+  }
+  .review-mod-footer > div:last-child .btn {
+    flex: 1 1 auto;
+  }
+  .admin-project-actions {
+    flex-wrap: wrap;
+    padding: 12px 14px;
+  }
+  .summary-row strong {
+    max-width: 58%;
+  }
+  .modal-backdrop {
+    padding: 10px;
+  }
+  .modal-dialog {
+    border-radius: var(--radius-lg);
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+  }
+  .modal-header {
+    padding: 14px 16px;
+  }
+  .modal-body {
+    padding: 16px;
+  }
+  .modal-footer {
+    padding: 12px 16px;
+    flex-wrap: wrap;
+  }
+  .modal-footer .btn {
+    flex: 1 1 auto;
+  }
+  .upload-inline-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .input, .select, .textarea {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 24px 18px;
+    border-radius: var(--radius-lg);
+  }
+  .auth-footer-links {
+    flex-wrap: wrap;
+  }
+  .topbar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .topbar-left {
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+  .topbar-title {
+    min-width: 0;
+  }
+  .topbar-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .hide-on-xs {
+    display: none;
+  }
+  #refreshAllBtn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+  }
+  #viewWebsiteBtn {
+    padding: 8px 11px;
+    font-size: 0.78rem;
+  }
+  .content-body {
+    padding: 14px 12px 28px;
+  }
+  .toast-stack {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    max-width: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
   }
 }

@@ -31,7 +31,7 @@ window.INNOVEXA_SUPABASE_CONFIG = {
 ```
 
 ## 4. Open Your Website & Admin Panel
-- Public Portfolio: `projects.html`
+- Public Products: `products.html`
 - Public Blog: `blog.html`
 - Public Reviews (Submit + Approved Reviews): `reviews.html`
 - **Admin Panel:** `admin/index.html` (or `/admin`)

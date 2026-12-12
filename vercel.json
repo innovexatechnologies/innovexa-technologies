@@ -1,6 +1,10 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/projects", "destination": "/products", "permanent": true },
+    { "source": "/projects.html", "destination": "/products", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",

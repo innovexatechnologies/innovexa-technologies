@@ -3,7 +3,22 @@
 <link rel="icon" type="image/jpeg" href="assets/head.jpeg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/products.css"></head><body><header class="site-header" id="header">
+<link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/projects.css"><style>
+.back-to-top{position:fixed;right:24px;bottom:24px;width:52px;height:52px;border:0;border-radius:50%;background:linear-gradient(135deg,#8fe8ff 0%,#4ba2ff 42%,#5b6dff 100%);color:#04121c;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px -14px rgba(91,109,255,.8),inset 0 1px 0 rgba(255,255,255,.48),inset 0 -4px 12px rgba(22,80,170,.4);opacity:0;pointer-events:none;cursor:pointer;transform:translateY(18px) scale(.92) perspective(600px) rotateX(22deg);transition:opacity .25s ease,transform .25s ease,box-shadow .25s ease;z-index:100}.back-to-top.visible{opacity:1;pointer-events:auto;transform:translateY(0) scale(1) perspective(600px) rotateX(0)}.back-to-top:hover{transform:translateY(-4px) scale(1.04) perspective(600px) rotateX(8deg);box-shadow:0 18px 34px -12px rgba(91,109,255,.95),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -4px 14px rgba(34,76,184,.42)}.back-to-top svg{width:20px;height:20px}@media (max-width:600px){.back-to-top{right:16px;bottom:16px;width:46px;height:46px}}@media (prefers-reduced-motion:reduce){.back-to-top{transition:none}.back-to-top:hover{transform:none}}
+.project-grid{align-items:stretch}
+.project-card{display:flex;flex-direction:column;height:100%}
+.project-art{width:100%;height:auto!important;aspect-ratio:764 / 544;overflow:hidden;flex-shrink:0}
+.project-art img{width:100%;height:100%;object-fit:cover;display:block}
+.project-art-has-img{height:auto;aspect-ratio:764 / 544}.project-art-has-img:before,.project-art-has-img:after{content:none}
+.project-copy{display:flex;flex-direction:column;flex:1}
+.project-copy h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.project-copy p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:14px}
+.project-copy b{margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.project-visit-link{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-family:var(--font-mono);font-size:.76rem;color:var(--blue-300);letter-spacing:.04em}
+.project-copy p+.project-visit-link{margin-top:auto;padding-top:12px}
+.project-card:hover .project-visit-link{color:#fff}
+</style></head><body>
+<!-- <header class="site-header" id="header">
   <div class="container header-inner">
     <a href="index.html" class="brand">
       <img src="assets/logo.jpg" alt="Innovexa Technologies logo" class="brand-mark">
@@ -11,43 +26,41 @@
     </a>
     <nav class="main-nav" id="mainNav" aria-label="Primary navigation">
       <a href="index.html">Home</a>
+      <a href="about.html">About</a>
       <a href="products.html">Products</a>
-      <a href="industries.html">Industries</a>
-      <a href="services.html">Services</a>
-      <a href="projects.html">Projects</a>
       <a href="contact.html" class="nav-cta">Contact Us</a>
     </nav>
     <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
   </div>
-</header>
-<main><section class="services"><div class="container"><div class="section-head reveal"><p class="eyebrow">Digital Products</p><h1>Focused products for modern business operations.</h1><p>Explore frontend-ready product experiences that can be adapted to your workflow, brand and customers.</p></div>
-<div class="services-grid">
-<article class="service-card reveal" style="--reveal-i:0"><span class="service-num">01</span><div class="service-icon icon-blue">✦</div><h3>Business Portal</h3><p>A polished workspace concept for teams, reporting, customer visibility and day-to-day operations.</p><a class="link-arrow" href="contact.html">Discuss a product</a></article>
-<article class="service-card reveal" style="--reveal-i:1"><span class="service-num">02</span><div class="service-icon icon-purple">AI</div><h3>Automation Suite</h3><p>Intelligent workflow interfaces for approvals, notifications, task routing and operational insights.</p><a class="link-arrow" href="contact.html">Explore automation</a></article>
-<article class="service-card reveal" style="--reveal-i:2"><span class="service-num">03</span><div class="service-icon icon-green">⌁</div><h3>Customer Experience</h3><p>Conversion-focused web and mobile experiences designed around clarity, speed and trust.</p><a class="link-arrow" href="contact.html">Start an experience</a></article>
-</div></div></section></main><footer class="site-footer">
+﻿</header> -->
+<div id="shared-shell"></div>
+<main><section class="services"><div class="container"><div class="section-head reveal"><p class="eyebrow">Our Products</p><h1>Digital products designed to perform beautifully.</h1><p>Explore live mobile apps, web platforms, and digital products built by Innovexa Technologies.</p></div>
+<div class="project-grid">
+<a class="project-card reveal" href="https://play.google.com/store/apps/details?id=com.innovexa.soul_voice" target="_blank" rel="noopener noreferrer" aria-label="Open Soul Voice on Google Play in a new tab"><div class="project-art project-art-one"><img src="assets/portfolio/app/soul_voice_764x544_fixed.png" alt="Soul Voice quotes app preview"></div><div class="project-copy"><span>APP / 01</span><small>App Development · Live</small><h3>Soul Voice</h3><p>A daily dose of quotes for every mood, from motivation and self-love to life, success, and relationships.</p><b>Daily Quotes · Categories · Favorites</b><span class="project-visit-link">View Product ↗</span></div></a>
+<a class="project-card reveal" style="--reveal-i:1" href="https://play.google.com/store/apps/details?id=com.inovexa.dice_roll" target="_blank" rel="noopener noreferrer" aria-label="Open Dice Roll on Google Play in a new tab"><div class="project-art project-art-two"><img src="assets/portfolio/diceroll_764x544_header_icon.png" alt="Dice Roll app preview"></div><div class="project-copy"><span>APP / 02</span><small>App Development · Live</small><h3>Dice Roll</h3><p>Roll virtual dice in an instant for board games, friendly challenges, or a quick and easy decision.</p><b>Virtual Dice · Random Rolls · Mobile App</b><span class="project-visit-link">View Product ↗</span></div></a>
+</div></div></section></main><button type="button" id="backToTop" class="back-to-top" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg></button><footer class="site-footer">
   <div class="container footer-grid">
     <div class="footer-brand">
       <img src="assets/logo.jpg" alt="Innovexa Technologies logo" class="footer-logo">
       <p>We build solutions that scale. You grow, we make it happen.</p>
       <div class="footer-social">
-  <span class="footer-social-label">Connect with us</span>
-  <div class="social-icons" aria-label="Social media">
-    <a href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3.3 0-5 1.8-5 5v3H6v4h3v4h4v-4h3.2l.8-4H13V9c0-.7.3-1 1-1Z"/></svg></a>
-    <a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
-    <a href="https://www.linkedin.com/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8H1.5v11H5V8Zm.3-3.5C5.3 3.4 4.4 2.5 3.2 2.5S1 3.4 1 4.5 1.9 6.5 3.2 6.5s2.1-.9 2.1-2Zm5.2 3.5H7v11h3.5v-5.9c0-1.6.3-3.2 2.3-3.2 2 0 2 1.9 2 3.3V19h3.6v-6.5c0-3.2-.7-5.7-4.5-5.7-1.8 0-3 .9-3.5 1.8h-.1V8Z"/></svg></a>
-    <a href="https://x.com/" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h4.2l4 5.4L16.7 3H20l-6.2 7.1L20.5 21h-4.2l-4.5-6.1L6.8 21H3.5l6.6-7.7L4 3Zm3.3 2 9.9 13.9h1.5L8.8 5H7.3Z"/></svg></a>
-    <a href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 7.2a2.8 2.8 0 0 0-2-2C17.3 4.7 12 4.7 12 4.7s-5.3 0-7 .5a2.8 2.8 0 0 0-2 2C2.5 8.9 2.5 12 2.5 12s0 3.1.5 4.8a2.8 2.8 0 0 0 2 2c1.7.5 7 .5 7 .5s5.3 0 7-.5a2.8 2.8 0 0 0 2-2c.5-1.7.5-4.8.5-4.8s0-3.1-.5-4.8ZM10 15.7V8.3l6 3.7-6 3.7Z"/></svg></a>
-    <a href="https://www.tiktok.com/" target="_blank" rel="noopener" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h3.1c.3 1.7 1.2 3.1 2.9 4v3.2c-1.5 0-2.8-.4-4-1.2v6.8c0 3.4-2.2 5.7-5.6 5.7A5.4 5.4 0 0 1 6 16.1c0-3.2 2.4-5.4 5.4-5.4.5 0 1 .1 1.5.2v3.1a2.6 2.6 0 0 0-1.5-.4 2.4 2.4 0 1 0 2.5 2.5V3Z"/></svg></a>
-    <a href="https://wa.me/" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A10.5 10.5 0 0 0 3.9 16.2L2.7 21l4.9-1.2A10.5 10.5 0 1 0 20.5 3.5ZM12 19a7.1 7.1 0 0 1-3.6-1l-.3-.2-2.9.7.7-2.8-.2-.3A7 7 0 1 1 12 19Zm3.9-5.2c-.2-.1-1.4-.7-1.6-.7-.2-.1-.4-.1-.5.1l-.7.9c-.1.1-.3.2-.5.1-1.8-.9-3-1.6-4.2-3.6-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.5l-.7-1.7c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.8.8-1 1.8-.8 2.8.2 1.1 1.1 2.5 1.2 2.7.1.2 2.2 3.5 5.4 4.8 2.1.9 2.1.6 2.5.6.8-.1 1.4-.7 1.6-1.3.1-.3.1-.6 0-.7l-.6-.4Z"/></svg></a>
-  </div>
-</div>
+        <span class="footer-social-label">Connect with us</span>
+        <div class="social-icons" aria-label="Social media">
+          <a href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3.3 0-5 1.8-5 5v3H6v4h3v4h4v-4h3.2l.8-4H13V9c0-.7.3-1 1-1Z"/></svg></a>
+          <a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
+          <a href="https://www.linkedin.com/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8H1.5v11H5V8Zm.3-3.5C5.3 3.4 4.4 2.5 3.2 2.5S1 3.4 1 4.5 1.9 6.5 3.2 6.5s2.1-.9 2.1-2Zm5.2 3.5H7v11h3.5v-5.9c0-1.6.3-3.2 2.3-3.2 2 0 2 1.9 2 3.3V19h3.6v-6.5c0-3.2-.7-5.7-4.5-5.7-1.8 0-3 .9-3.5 1.8h-.1V8Z"/></svg></a>
+          <a href="https://x.com/" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h4.2l4 5.4L16.7 3H20l-6.2 7.1L20.5 21h-4.2l-4.5-6.1L6.8 21H3.5l6.6-7.7L4 3Zm3.3 2 9.9 13.9h1.5L8.8 5H7.3Z"/></svg></a>
+          <a href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 7.2a2.8 2.8 0 0 0-2-2C17.3 4.7 12 4.7 12 4.7s-5.3 0-7 .5a2.8 2.8 0 0 0-2 2C2.5 8.9 2.5 12 2.5 12s0 3.1.5 4.8a2.8 2.8 0 0 0 2 2c1.7.5 7 .5 7 .5s5.3 0 7-.5a2.8 2.8 0 0 0 2-2c.5-1.7.5-4.8.5-4.8s0-3.1-.5-4.8ZM10 15.7V8.3l6 3.7-6 3.7Z"/></svg></a>
+          <a href="https://www.tiktok.com/" target="_blank" rel="noopener" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h3.1c.3 1.7 1.2 3.1 2.9 4v3.2c-1.5 0-2.8-.4-4-1.2v6.8c0 3.4-2.2 5.7-5.6 5.7A5.4 5.4 0 0 1 6 16.1c0-3.2 2.4-5.4 5.4-5.4.5 0 1 .1 1.5.2v3.1a2.6 2.6 0 0 0-1.5-.4 2.4 2.4 0 1 0 2.5 2.5V3Z"/></svg></a>
+          <a href="https://wa.me/" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A10.5 10.5 0 0 0 3.9 16.2L2.7 21l4.9-1.2A10.5 10.5 0 1 0 20.5 3.5ZM12 19a7.1 7.1 0 0 1-3.6-1l-.3-.2-2.9.7.7-2.8-.2-.3A7 7 0 1 1 12 19Zm3.9-5.2c-.2-.1-1.4-.7-1.6-.7-.2-.1-.4-.1-.5.1l-.7.9c-.1.1-.3.2-.5.1-1.8-.9-3-1.6-4.2-3.6-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.5l-.7-1.7c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.8.8-1 1.8-.8 2.8.2 1.1 1.1 2.5 1.2 2.7.1.2 2.2 3.5 5.4 4.8 2.1.9 2.1.6 2.5.6.8-.1 1.4-.7 1.6-1.3.1-.3.1-.6 0-.7l-.6-.4Z"/></svg></a>
+        </div>
+      </div>
     </div>
     <div class="footer-col"><h4>Explore</h4>
       <a href="index.html">Home</a><a href="about.html">About</a><a href="products.html">Products</a><a href="industries.html">Industries</a>
-      <a href="services.html">Services</a><a href="projects.html">Projects</a><a href="contact.html">Contact Us</a>
+      <a href="services.html">Services</a><a href="contact.html">Contact Us</a>
     </div>
     <div class="footer-col"><h4>Services</h4>
       <a href="services.html#app-development">App Development</a><a href="services.html#web-development">Web Development</a>
@@ -83,4 +96,4 @@
   });
   observer.observe(footerRoot, { childList: true, subtree: true });
 })();
-</script><script src="js/script.js"></script></body></html>
+</script><script src="js/supabase-config.js"></script><script src="js/supabase-client.js"></script><script src="js/projects-page.js"></script><script src="js/script.js"></script></body></html>
