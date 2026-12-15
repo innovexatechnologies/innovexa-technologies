@@ -97,10 +97,18 @@
         });
       }
 
-      var currentPage = window.location.pathname.split('/').pop() || 'index.html';
+      function normalizePageSlug(rawPath) {
+        var cleaned = String(rawPath || '').split(/[?#]/)[0].replace(/\/+$/, '');
+        var segment = cleaned.split('/').pop() || '';
+        segment = segment.replace(/\.html?$/i, '');
+        return segment === '' ? 'index' : segment.toLowerCase();
+      }
+
+      var currentSlug = normalizePageSlug(window.location.pathname);
       shadow.querySelectorAll('.main-nav a[href]').forEach(function (link) {
-        var href = link.getAttribute('href').split('#')[0];
-        if (href === currentPage || (currentPage === '' && href === 'index.html')) {
+        var rawHref = link.getAttribute('href');
+        if (!rawHref || rawHref.charAt(0) === '#') return;
+        if (normalizePageSlug(rawHref) === currentSlug) {
           link.classList.add('active');
           link.setAttribute('aria-current', 'page');
         }
