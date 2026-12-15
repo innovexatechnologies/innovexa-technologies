@@ -29,6 +29,13 @@ document.addEventListener('DOMContentLoaded', function () {
       if (linkPath === normalized) {
         link.classList.add('active');
         link.setAttribute('aria-current', 'page');
+        var parentDropdown = link.closest('.nav-dropdown');
+        if (parentDropdown) {
+          var parentLink = parentDropdown.querySelector('.nav-dropdown-link');
+          if (parentLink) parentLink.classList.add('active');
+          var parentToggle = parentDropdown.querySelector('.nav-dropdown-toggle');
+          if (parentToggle) parentToggle.classList.add('active');
+        }
       }
     });
   })();
@@ -36,6 +43,39 @@ document.addEventListener('DOMContentLoaded', function () {
   /* ---------- Mobile nav toggle ---------- */
   var navToggle = document.getElementById('navToggle') || document.querySelector('.nav-toggle') || document.getElementById('menuToggle');
   var mainNav = document.getElementById('mainNav') || document.querySelector('.main-nav') || document.querySelector('.nav nav');
+
+  function closeAllDropdowns(exceptDropdown) {
+    if (!mainNav) return;
+    mainNav.querySelectorAll('.nav-dropdown').forEach(function (dd) {
+      if (exceptDropdown && dd === exceptDropdown) return;
+      dd.classList.remove('open');
+      var btn = dd.querySelector('.nav-dropdown-toggle');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  if (mainNav) {
+    mainNav.querySelectorAll('.nav-dropdown').forEach(function (dd) {
+      var btn = dd.querySelector('.nav-dropdown-toggle');
+      if (!btn) return;
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var willOpen = !dd.classList.contains('open');
+        closeAllDropdowns(dd);
+        dd.classList.toggle('open', willOpen);
+        btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!mainNav.contains(e.target)) closeAllDropdowns();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeAllDropdowns();
+    });
+  }
 
   if (navToggle && mainNav) {
     navToggle.addEventListener('click', function (e) {
@@ -45,6 +85,7 @@ document.addEventListener('DOMContentLoaded', function () {
       navToggle.classList.toggle('active', isOpen);
       navToggle.classList.toggle('is-open', isOpen);
       navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      if (!isOpen) closeAllDropdowns();
     });
 
     // Close mobile nav after clicking a link
@@ -55,6 +96,7 @@ document.addEventListener('DOMContentLoaded', function () {
         navToggle.classList.remove('active');
         navToggle.classList.remove('is-open');
         navToggle.setAttribute('aria-expanded', 'false');
+        closeAllDropdowns();
       });
     });
 
@@ -66,6 +108,7 @@ document.addEventListener('DOMContentLoaded', function () {
         navToggle.classList.remove('active');
         navToggle.classList.remove('is-open');
         navToggle.setAttribute('aria-expanded', 'false');
+        closeAllDropdowns();
       }
     });
   }

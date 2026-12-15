@@ -4,6 +4,7 @@
 # this file is only needed for extra control / fallback routing.
 
 /about      /about.html      200
+/team       /team.html       200
 /services   /services.html   200
 /contact    /contact.html    200
 /reviews    /reviews.html    200

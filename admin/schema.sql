@@ -246,7 +246,61 @@ create policy "Admins can delete reviews"
   using (public.is_admin());
 
 -- ----------------------------------------------------------------------------
--- 5. STORAGE BUCKET FOR PORTFOLIO & BLOG MEDIA
+-- 5. TEAM MEMBERS TABLE (Created & managed in Admin Panel -> Our Team page)
+-- ----------------------------------------------------------------------------
+create table if not exists public.team_members (
+  id uuid primary key default gen_random_uuid(),
+  full_name text not null,
+  role_title text not null,
+  department text not null default 'Web & App',
+  email text not null,
+  contact_number text not null,
+  image_url text,
+  bio text not null default '',
+  sort_order integer not null default 0,
+  is_published boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+drop trigger if exists trg_team_members_updated_at on public.team_members;
+create trigger trg_team_members_updated_at
+  before update on public.team_members
+  for each row execute function public.set_updated_at();
+
+alter table public.team_members enable row level security;
+
+drop policy if exists "Public can view published team members" on public.team_members;
+create policy "Public can view published team members"
+  on public.team_members
+  for select
+  to anon, authenticated
+  using (is_published = true or public.is_admin());
+
+drop policy if exists "Admins can insert team members" on public.team_members;
+create policy "Admins can insert team members"
+  on public.team_members
+  for insert
+  to authenticated
+  with check (public.is_admin());
+
+drop policy if exists "Admins can update team members" on public.team_members;
+create policy "Admins can update team members"
+  on public.team_members
+  for update
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists "Admins can delete team members" on public.team_members;
+create policy "Admins can delete team members"
+  on public.team_members
+  for delete
+  to authenticated
+  using (public.is_admin());
+
+-- ----------------------------------------------------------------------------
+-- 6. STORAGE BUCKET FOR PORTFOLIO, BLOG & TEAM MEDIA
 -- ----------------------------------------------------------------------------
 insert into storage.buckets (id, name, public)
 values ('innovexa-media', 'innovexa-media', true)

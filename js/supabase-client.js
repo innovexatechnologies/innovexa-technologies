@@ -237,6 +237,19 @@
     return res.data || [];
   }
 
+  async function fetchPublishedTeamMembers() {
+    var client = await getClient();
+    if (!client) return null;
+    var res = await client
+      .from('team_members')
+      .select('id, full_name, role_title, department, email, contact_number, image_url, bio, sort_order, created_at')
+      .eq('is_published', true)
+      .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: true });
+    if (res.error) throw res.error;
+    return res.data || [];
+  }
+
   async function submitPublicReview(payload) {
     var client = await getClient();
     if (!client) {
@@ -271,6 +284,7 @@
     fetchPublishedProjects: fetchPublishedProjects,
     fetchPublishedBlogs: fetchPublishedBlogs,
     fetchApprovedReviews: fetchApprovedReviews,
+    fetchPublishedTeamMembers: fetchPublishedTeamMembers,
     submitPublicReview: submitPublicReview
   };
 })(window);

@@ -175,7 +175,8 @@
             gap: 16px;
         }
 
-        nav.main-nav a {
+        nav.main-nav a,
+        nav.main-nav button.nav-dropdown-toggle {
             position: relative;
             font-size: 14.5px;
             font-weight: 600;
@@ -183,6 +184,31 @@
             padding: 8px 12px;
             white-space: nowrap;
             transition: color .25s ease;
+        }
+
+        nav.main-nav .nav-dropdown-link {
+            padding-right: 4px;
+        }
+
+        nav.main-nav button.nav-dropdown-toggle {
+            appearance: none;
+            -webkit-appearance: none;
+            background: none;
+            border: none;
+            font-family: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 10px 8px 4px;
+            line-height: 1.2;
+        }
+
+        nav.main-nav button.nav-dropdown-toggle .nav-chevron {
+            width: 13px;
+            height: 13px;
+            transition: transform .25s ease, opacity .25s ease;
+            opacity: .8;
         }
 
         nav.main-nav a::after {
@@ -197,30 +223,115 @@
             border-radius: 2px;
         }
 
-        nav.main-nav a:hover {
-            color: #ffffff;
-        }
-
-        nav.main-nav a:hover::after {
-            width: 100%;
-        }
-
-        nav.main-nav a.active::after {
-            width: 100%;
-        }
-
         nav.main-nav a:hover,
-        nav.main-nav a.active {
+        nav.main-nav a.active,
+        nav.main-nav .nav-dropdown:hover > .nav-dropdown-link,
+        nav.main-nav .nav-dropdown.open > .nav-dropdown-link,
+        nav.main-nav button.nav-dropdown-toggle:hover,
+        nav.main-nav button.nav-dropdown-toggle.active,
+        nav.main-nav .nav-dropdown.open > button.nav-dropdown-toggle {
             color: #ffffff;
         }
 
         nav.main-nav a:not(.mobile-cta):hover::after,
-        nav.main-nav a:not(.mobile-cta).active::after {
+        nav.main-nav a:not(.mobile-cta).active::after,
+        nav.main-nav .nav-dropdown:hover > .nav-dropdown-link::after,
+        nav.main-nav .nav-dropdown.open > .nav-dropdown-link::after {
             width: 100%;
         }
 
         nav.main-nav a.mobile-cta::after {
             display: none;
+        }
+
+        /* ---- enterprise dropdown ---- */
+        nav.main-nav .nav-dropdown {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        nav.main-nav .nav-dropdown-menu {
+            position: absolute;
+            top: calc(100% + 12px);
+            left: -8px;
+            min-width: 244px;
+            padding: 10px;
+            border-radius: 14px;
+            background: rgba(10, 18, 38, 0.96);
+            border: 1px solid rgba(28, 181, 255, 0.24);
+            box-shadow: 0 22px 48px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(8px) scale(0.98);
+            transform-origin: top left;
+            transition: opacity .22s ease, transform .22s ease, visibility .22s ease;
+            z-index: 1200;
+        }
+
+        nav.main-nav .nav-dropdown-menu::before {
+            content: "";
+            position: absolute;
+            top: -14px;
+            left: 0;
+            right: 0;
+            height: 14px;
+        }
+
+        nav.main-nav .nav-dropdown:hover .nav-dropdown-menu,
+        nav.main-nav .nav-dropdown:focus-within .nav-dropdown-menu,
+        nav.main-nav .nav-dropdown.open .nav-dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        nav.main-nav .nav-dropdown:hover .nav-chevron,
+        nav.main-nav .nav-dropdown:focus-within .nav-chevron,
+        nav.main-nav .nav-dropdown.open .nav-chevron {
+            transform: rotate(180deg);
+            opacity: 1;
+        }
+
+        nav.main-nav .nav-dropdown-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            white-space: normal;
+            transition: background .2s ease, border-color .2s ease, color .2s ease;
+            border: 1px solid transparent;
+        }
+
+        nav.main-nav .nav-dropdown-item::after {
+            display: none;
+        }
+
+        nav.main-nav .nav-dropdown-item:hover,
+        nav.main-nav .nav-dropdown-item.active {
+            background: rgba(21, 104, 255, 0.16);
+            border-color: rgba(28, 181, 255, 0.30);
+            color: #ffffff;
+        }
+
+        nav.main-nav .nav-dropdown-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #f3f7ff;
+            line-height: 1.25;
+        }
+
+        nav.main-nav .nav-dropdown-desc {
+            font-size: 11.5px;
+            font-weight: 400;
+            color: rgba(214, 224, 245, 0.70);
+            line-height: 1.35;
         }
 
         .header-actions {
@@ -3869,7 +3980,22 @@
 
             <nav class="main-nav" id="mainNav" aria-label="Primary navigation">
                 <a href="index.html">Home</a>
-                <a href="about.html">About</a>
+                <div class="nav-dropdown" data-dropdown="about">
+                    <a href="about.html" class="nav-dropdown-link">About</a>
+                    <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true"
+                        aria-label="Toggle About submenu">
+                        <svg class="nav-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="4 6 8 10 12 6" />
+                        </svg>
+                    </button>
+                    <div class="nav-dropdown-menu" role="menu" aria-label="About submenu">
+                        <a href="team.html" class="nav-dropdown-item" role="menuitem">
+                            <span class="nav-dropdown-title">Our Team</span>
+                            <span class="nav-dropdown-desc">Global leadership &amp; specialized talent</span>
+                        </a>
+                    </div>
+                </div>
                 <a href="services.html">Services</a>
                 <a href="industries.html">Industries</a>
                 <a href="products.html">Products</a>
@@ -7508,6 +7634,7 @@
                 <ul>
                     <li><a href="index.html">Home</a></li>
                     <li><a href="about.html">About</a></li>
+                    <li><a href="team.html">Our Team</a></li>
                     <li><a href="services.html">Service</a></li>
                 </ul>
             </div>

@@ -14,6 +14,7 @@
     projects: [],
     blogs: [],
     reviews: [],
+    team: [],
     filters: {
       portfolioStatus: 'all',
       portfolioSearch: '',
@@ -23,7 +24,10 @@
       reviewStatus: 'pending',
       reviewSearch: '',
       reviewRating: 'all',
-      reviewCategory: 'all'
+      reviewCategory: 'all',
+      teamStatus: 'all',
+      teamDepartment: 'all',
+      teamSearch: ''
     },
     confirmAction: null
   };
@@ -100,6 +104,11 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
+      var openSelect = document.querySelector('.pro-select.is-open');
+      if (openSelect) {
+        closeRoleDropdown();
+        return;
+      }
       document.querySelectorAll('.modal-backdrop').forEach(function (m) { m.hidden = true; });
     }
   });
@@ -313,6 +322,7 @@
         state.projects = [];
         state.blogs = [];
         state.reviews = [];
+        state.team = [];
         switchTab('overview');
         enterAuth();
         showToast('Signed out successfully', 'info');
@@ -338,6 +348,10 @@
     reviews: {
       title: 'Reviews Moderation',
       subtitle: 'Approve pending user reviews before they appear on the website'
+    },
+    team: {
+      title: 'Team Members',
+      subtitle: 'Add and manage specialists displayed on the Our Team page'
     }
   };
 
@@ -400,7 +414,12 @@
         state.client
           .from('reviews')
           .select('*')
-          .order('created_at', { ascending: false })
+          .order('created_at', { ascending: false }),
+        state.client
+          .from('team_members')
+          .select('*')
+          .order('sort_order', { ascending: true })
+          .order('created_at', { ascending: true })
       ]);
 
       if (results[0].error) throw results[0].error;
@@ -410,6 +429,15 @@
       state.projects = results[0].data || [];
       state.blogs = results[1].data || [];
       state.reviews = results[2].data || [];
+
+      if (results[3].error) {
+        console.warn('team_members query error (run admin/schema.sql in Supabase):', results[3].error);
+        state.team = [];
+        state.teamSchemaMissing = true;
+      } else {
+        state.team = results[3].data || [];
+        state.teamSchemaMissing = false;
+      }
 
       renderAll();
     } catch (err) {
@@ -427,6 +455,7 @@
     renderPortfolioGrid();
     renderBlogTable();
     renderReviewsList();
+    renderTeamAdminGrid();
   }
 
   /* ---------- Overview & Stats ---------- */
@@ -451,6 +480,7 @@
 
     $('navPortfolioCount').textContent = String(state.projects.length);
     $('navBlogsCount').textContent = String(state.blogs.length);
+    if ($('navTeamCount')) $('navTeamCount').textContent = String(state.team.length);
 
     var navPending = $('navPendingCount');
     navPending.textContent = String(pending.length);
@@ -529,15 +559,18 @@
     // Recent Summary
     var latestProject = state.projects.length ? state.projects[state.projects.length - 1] : null;
     var latestBlog = state.blogs[0];
+    var publishedTeam = state.team.filter(function (m) { return m.is_published; });
     $('overviewRecentSummary').innerHTML =
       '<div class="summary-row"><span>Latest Product</span><strong>' + esc(latestProject ? latestProject.title : 'None yet') + '</strong></div>' +
       '<div class="summary-row"><span>Latest Blog</span><strong>' + esc(latestBlog ? latestBlog.title : 'None yet') + '</strong></div>' +
-      '<div class="summary-row"><span>Reviews Live</span><strong>' + approved.length + ' approved / ' + pending.length + ' pending</strong></div>';
+      '<div class="summary-row"><span>Reviews Live</span><strong>' + approved.length + ' approved / ' + pending.length + ' pending</strong></div>' +
+      '<div class="summary-row"><span>Team Members</span><strong>' + publishedTeam.length + ' published / ' + state.team.length + ' total</strong></div>';
   }
 
   $('qaAddProject').addEventListener('click', function () { switchTab('portfolio'); openPortfolioModal(); });
   $('qaAddBlog').addEventListener('click', function () { switchTab('blogs'); openBlogModal(); });
   $('qaAddReview').addEventListener('click', function () { switchTab('reviews'); openReviewModal(); });
+  if ($('qaAddTeam')) $('qaAddTeam').addEventListener('click', function () { switchTab('team'); openTeamModal(); });
 
   /* ========================================================================
      PORTFOLIO CRUD + IMAGE UPLOAD + LIVE PREVIEW
@@ -1511,6 +1544,611 @@
       btn.textContent = 'Save Review';
     }
   });
+
+  /* ========================================================================
+     TEAM MEMBERS CRUD + PHOTO NORMALIZATION + LIVE PREVIEW
+     ======================================================================== */
+  var MAX_TM_NAME = 42;
+  var MAX_TM_BIO = 120;
+  var TEAM_ROLE_DEPT_MAP = {
+    'Web & App Development Lead': 'Web & App',
+    'Full-Stack Web Developer': 'Web & App',
+    'Frontend Developer': 'Web & App',
+    'Backend & API Developer': 'Web & App',
+    'Mobile App Developer (Android & iOS)': 'Web & App',
+    'Flutter App Developer': 'Web & App',
+    'E-Commerce Solutions Lead': 'E-Commerce',
+    'Shopify & WooCommerce Developer': 'E-Commerce',
+    'E-Commerce Growth Manager': 'E-Commerce',
+    'Digital Marketing Lead': 'Digital Marketing',
+    'SEO & Performance Marketing Specialist': 'Digital Marketing',
+    'Social Media & Paid Ads Strategist': 'Digital Marketing',
+    'Content & Brand Marketing Specialist': 'Digital Marketing',
+    'UI/UX Product Designer': 'AI, Cloud & Design',
+    'AI & Automation Engineer': 'AI, Cloud & Design',
+    'Cloud & DevOps Engineer': 'AI, Cloud & Design',
+    'QA & Software Testing Engineer': 'AI, Cloud & Design',
+    'Founder & CEO': 'Leadership',
+    'CTO & Principal Systems Architect': 'Leadership',
+    'Project & Delivery Manager': 'Leadership'
+  };
+
+  function getTeamInitials(name) {
+    var parts = String(name || 'IT').trim().split(/\s+/);
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return ((parts[0][0] || '') + (parts[parts.length - 1][0] || '')).toUpperCase();
+  }
+
+  function buildProfessionalEmailFromName(fullName) {
+    var words = String(fullName || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    if (!words.length) return 'member@innovexa.com';
+    if (words.length === 1) return words[0] + '@innovexa.com';
+    return words[0].charAt(0) + '.' + words[words.length - 1] + '@innovexa.com';
+  }
+
+  var TEAM_ROLE_OPTIONS = Object.keys(TEAM_ROLE_DEPT_MAP).map(function (title) {
+    return { title: title, department: TEAM_ROLE_DEPT_MAP[title] };
+  });
+  var activeRoleTab = 'All';
+
+  function closeRoleDropdown() {
+    var dd = $('tmRoleDropdown');
+    var menu = $('tmRoleMenu');
+    var trigger = $('tmRoleTrigger');
+    if (dd) dd.classList.remove('is-open');
+    if (menu) menu.hidden = true;
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  }
+
+  function renderRoleDropdownOptions() {
+    var container = $('tmRoleOptions');
+    var currentVal = $('tmRole') ? $('tmRole').value : '';
+    if (!container) return;
+
+    var groups = {};
+    TEAM_ROLE_OPTIONS.forEach(function (opt) {
+      if (activeRoleTab !== 'All' && opt.department !== activeRoleTab) return;
+      if (!groups[opt.department]) groups[opt.department] = [];
+      groups[opt.department].push(opt.title);
+    });
+
+    var html = Object.keys(groups).map(function (deptName) {
+      var header = activeRoleTab === 'All'
+        ? '<div class="pro-select-group-label">' + esc(deptName) + '</div>'
+        : '';
+      var items = groups[deptName].map(function (roleName) {
+        var selected = roleName === currentVal;
+        return (
+          '<button type="button" class="pro-select-option' + (selected ? ' is-selected' : '') + '" role="option" aria-selected="' + (selected ? 'true' : 'false') + '" data-role-value="' + esc(roleName) + '">' +
+            '<span>' + esc(roleName) + '</span>' +
+            (selected ? '<span class="pro-select-check">✓</span>' : '') +
+          '</button>'
+        );
+      }).join('');
+      return header + items;
+    }).join('');
+
+    container.innerHTML = html;
+  }
+
+  function setSelectedTeamRole(roleValue, syncDepartment) {
+    var nextRole = TEAM_ROLE_DEPT_MAP[roleValue] ? roleValue : 'Web & App Development Lead';
+    if ($('tmRole')) $('tmRole').value = nextRole;
+    if ($('tmRoleValueText')) $('tmRoleValueText').textContent = nextRole;
+    if (syncDepartment !== false) {
+      var mappedDept = TEAM_ROLE_DEPT_MAP[nextRole];
+      if (mappedDept && $('tmDepartment')) $('tmDepartment').value = mappedDept;
+    }
+    renderRoleDropdownOptions();
+  }
+
+  function openRoleDropdown() {
+    var dd = $('tmRoleDropdown');
+    var menu = $('tmRoleMenu');
+    var trigger = $('tmRoleTrigger');
+    if (!dd || !menu || !trigger) return;
+    renderRoleDropdownOptions();
+    dd.classList.add('is-open');
+    menu.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+  }
+
+  (function initCustomRoleDropdown() {
+    var dd = $('tmRoleDropdown');
+    var trigger = $('tmRoleTrigger');
+    var menu = $('tmRoleMenu');
+    var tabs = $('tmRoleTabs');
+    var options = $('tmRoleOptions');
+    if (!dd || !trigger || !menu) return;
+
+    trigger.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (dd.classList.contains('is-open')) closeRoleDropdown();
+      else openRoleDropdown();
+    });
+
+    menu.addEventListener('click', function (e) {
+      e.stopPropagation();
+    });
+
+    if (tabs) {
+      tabs.addEventListener('click', function (e) {
+        var tabBtn = e.target.closest('[data-role-tab]');
+        if (!tabBtn) return;
+        e.stopPropagation();
+        activeRoleTab = tabBtn.getAttribute('data-role-tab') || 'All';
+        tabs.querySelectorAll('[data-role-tab]').forEach(function (b) {
+          b.classList.toggle('is-active', b === tabBtn);
+        });
+        renderRoleDropdownOptions();
+      });
+    }
+
+    if (options) {
+      options.addEventListener('click', function (e) {
+        var optBtn = e.target.closest('[data-role-value]');
+        if (!optBtn) return;
+        e.stopPropagation();
+        var val = optBtn.getAttribute('data-role-value');
+        setSelectedTeamRole(val, true);
+        updateTeamPreview();
+        closeRoleDropdown();
+      });
+    }
+
+    document.addEventListener('click', function (e) {
+      if (dd.classList.contains('is-open') && !dd.contains(e.target)) {
+        closeRoleDropdown();
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && dd.classList.contains('is-open')) {
+        e.stopPropagation();
+        closeRoleDropdown();
+      }
+    });
+  })();
+
+  function updateTeamBioCounter() {
+    var counter = $('tmBioCount');
+    var input = $('tmBio');
+    if (!counter || !input) return;
+    var len = input.value.length;
+    counter.textContent = len + ' / ' + MAX_TM_BIO;
+    counter.classList.remove('is-warn', 'is-ok');
+    if (len > 0) counter.classList.add('is-ok');
+  }
+
+  function setTeamUploadState(stateName, statusText, badgeText) {
+    var zone = $('tmUploadZone');
+    var statusEl = $('tmUploadStatus');
+    var badgeEl = $('tmDimBadge');
+    if (zone) {
+      zone.classList.remove('is-valid', 'is-invalid');
+      if (stateName === 'valid') zone.classList.add('is-valid');
+      if (stateName === 'invalid') zone.classList.add('is-invalid');
+    }
+    if (statusEl && statusText) statusEl.textContent = statusText;
+    if (badgeEl && badgeText) badgeEl.textContent = badgeText;
+  }
+
+  function renderTeamCardMarkup(member, includeActions) {
+    var imgSrc = resolvePreviewImg(member.image_url);
+    var initials = getTeamInitials(member.full_name || 'Member');
+    var bio = member.bio ? member.bio : 'Specialized contributor at Innovexa Technologies.';
+
+    return (
+      '<article class="admin-team-card"' + (includeActions ? '' : ' style="pointer-events:none;"') + '>' +
+        '<div class="admin-team-badges">' +
+          '<span class="badge badge-info">' + esc(member.department || 'Web & App') + '</span>' +
+          (includeActions
+            ? '<span class="badge ' + (member.is_published ? 'badge-success' : 'badge-pending') + '">' + (member.is_published ? 'Published' : 'Hidden') + '</span>'
+            : '<span class="badge badge-neutral">Card Preview</span>') +
+        '</div>' +
+        '<div class="admin-team-head">' +
+          '<div class="admin-team-avatar"><div class="admin-team-avatar-inner">' +
+            (imgSrc ? '<img src="' + esc(imgSrc) + '" alt="' + esc(member.full_name) + '">' : esc(initials)) +
+          '</div></div>' +
+          '<div class="admin-team-meta">' +
+            '<h4 class="admin-team-name">' + esc(member.full_name || 'Member Name') + '</h4>' +
+            '<p class="admin-team-role">' + esc(member.role_title || 'Web & App Development Lead') + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<p class="admin-team-bio">' + esc(bio) + '</p>' +
+        '<div class="admin-team-contact">' +
+          '<div class="admin-team-contact-row">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>' +
+            '<span>' + esc(member.email || 'member@innovexa.com') + '</span>' +
+          '</div>' +
+          '<div class="admin-team-contact-row">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>' +
+            '<span>' + esc(member.contact_number || '+92 300 0000000') + '</span>' +
+          '</div>' +
+        '</div>' +
+        (includeActions
+          ? '<div class="admin-team-actions">' +
+              '<button type="button" class="btn btn-secondary btn-sm" data-toggle-tm="' + esc(member.id) + '">' + (member.is_published ? 'Hide' : 'Publish') + '</button>' +
+              '<div style="display:flex;gap:6px;">' +
+                '<button type="button" class="btn btn-secondary btn-sm" data-edit-tm="' + esc(member.id) + '">Edit</button>' +
+                '<button type="button" class="btn btn-danger btn-sm" data-del-tm="' + esc(member.id) + '">Delete</button>' +
+              '</div>' +
+            '</div>'
+          : '') +
+      '</article>'
+    );
+  }
+
+  function updateTeamPreview() {
+    var previewEl = $('tmLivePreview');
+    var nameVal = $('tmName').value.trim();
+    var imgRaw = $('tmImageUrl').value.trim();
+    var resolvedImg = resolvePreviewImg(imgRaw);
+    var initials = getTeamInitials(nameVal || 'Danish Ali');
+
+    var dpEl = $('tmUploadAvatarPreview');
+    if (dpEl) {
+      dpEl.innerHTML = resolvedImg
+        ? '<img src="' + esc(resolvedImg) + '" alt="Member DP preview">'
+        : '<span>' + esc(initials) + '</span>';
+    }
+    if ($('tmClearPhotoBtn')) {
+      $('tmClearPhotoBtn').hidden = !Boolean(imgRaw);
+    }
+
+    if (!previewEl) return;
+    var emailVal = $('tmEmail').value.trim() || buildProfessionalEmailFromName(nameVal || 'Danish Ali');
+    previewEl.innerHTML = renderTeamCardMarkup({
+      full_name: nameVal || 'Danish Ali',
+      role_title: $('tmRole').value || 'Web & App Development Lead',
+      department: $('tmDepartment').value || 'Web & App',
+      email: emailVal,
+      contact_number: $('tmContact').value.trim() || '+92 300 1234567',
+      image_url: imgRaw,
+      bio: $('tmBio').value.trim()
+    }, false);
+  }
+
+  function renderTeamAdminGrid() {
+    var grid = $('teamAdminGrid');
+    if (!grid) return;
+
+    if (state.teamSchemaMissing) {
+      grid.innerHTML =
+        '<div class="empty-state" style="grid-column:1/-1;">' +
+          '<h4>Team table setup required in Supabase</h4>' +
+          '<p>Run the updated <code>admin/schema.sql</code> in your Supabase SQL Editor to create <code>public.team_members</code>, then click Refresh.</p>' +
+        '</div>';
+      return;
+    }
+
+    var q = state.filters.teamSearch.toLowerCase();
+    var dept = state.filters.teamDepartment;
+    var status = state.filters.teamStatus;
+
+    var items = state.team.filter(function (m) {
+      if (status === 'published' && !m.is_published) return false;
+      if (status === 'draft' && m.is_published) return false;
+      if (dept !== 'all' && m.department !== dept) return false;
+      if (!q) return true;
+      return [m.full_name, m.role_title, m.department, m.email, m.contact_number, m.bio].join(' ').toLowerCase().indexOf(q) !== -1;
+    });
+
+    if (!items.length) {
+      grid.innerHTML =
+        '<div class="empty-state" style="grid-column:1/-1;">' +
+          '<h4>No team members added yet</h4>' +
+          '<p>Add team members with photo, name, role, email, and contact number to publish them on the Our Team page.</p>' +
+          '<button type="button" id="emptyAddTmBtn" class="btn btn-primary">+ Add Team Member</button>' +
+        '</div>';
+      var emptyBtn = $('emptyAddTmBtn');
+      if (emptyBtn) emptyBtn.addEventListener('click', function () { openTeamModal(); });
+      return;
+    }
+
+    grid.innerHTML = items.map(function (m) {
+      return renderTeamCardMarkup(m, true);
+    }).join('');
+
+    grid.querySelectorAll('[data-toggle-tm]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        withButtonLock(btn, async function () {
+          var member = state.team.find(function (x) { return x.id === btn.dataset.toggleTm; });
+          if (!member) return;
+          var res = await state.client
+            .from('team_members')
+            .update({ is_published: !member.is_published })
+            .eq('id', member.id);
+          if (res.error) { showToast(res.error.message, 'error'); return; }
+          showToast(member.is_published ? 'Member hidden from Our Team page' : 'Member published on Our Team page', 'success');
+          await loadAllData();
+        });
+      });
+    });
+
+    grid.querySelectorAll('[data-edit-tm]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var member = state.team.find(function (x) { return x.id === btn.dataset.editTm; });
+        if (member) openTeamModal(member);
+      });
+    });
+
+    grid.querySelectorAll('[data-del-tm]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var member = state.team.find(function (x) { return x.id === btn.dataset.delTm; });
+        if (!member) return;
+        openConfirm(
+          'Delete Team Member',
+          'Permanently remove "' + member.full_name + '" from Our Team?',
+          'Delete Member',
+          async function () {
+            var res = await state.client.from('team_members').delete().eq('id', member.id);
+            if (res.error) { showToast(res.error.message, 'error'); return; }
+            await resequenceRemainingTeam(member.id);
+            showToast('Team member deleted', 'success');
+            await loadAllData();
+          }
+        );
+      });
+    });
+  }
+
+  async function resequenceRemainingTeam(deletedId) {
+    var remaining = state.team.filter(function (x) { return x.id !== deletedId; });
+    await Promise.all(remaining.map(function (item, idx) {
+      var nextOrder = idx + 1;
+      if (Number(item.sort_order) === nextOrder) return Promise.resolve();
+      return state.client.from('team_members').update({ sort_order: nextOrder }).eq('id', item.id);
+    }));
+  }
+
+  function cropSquareAvatarFile(file, targetSize) {
+    return new Promise(function (resolve, reject) {
+      if (ALLOWED_PF_TYPES.indexOf(file.type) === -1) {
+        reject(new Error('Only PNG, JPG, or WebP photos are allowed.'));
+        return;
+      }
+      if (file.size > MAX_PF_FILE_BYTES) {
+        reject(new Error('Photo size must be 5 MB or less.'));
+        return;
+      }
+      var objectUrl = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var size = targetSize || 512;
+          var side = Math.min(img.naturalWidth, img.naturalHeight);
+          var sx = Math.max(0, (img.naturalWidth - side) / 2);
+          var sy = Math.max(0, (img.naturalHeight - side) * 0.14);
+          var canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+          canvas.toBlob(function (blob) {
+            URL.revokeObjectURL(objectUrl);
+            if (!blob) {
+              reject(new Error('Could not process uploaded photo.'));
+              return;
+            }
+            var outFile = new File([blob], 'team-member.webp', { type: 'image/webp' });
+            resolve(outFile);
+          }, 'image/webp', 0.92);
+        } catch (err) {
+          URL.revokeObjectURL(objectUrl);
+          reject(err);
+        }
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(objectUrl);
+        reject(new Error('Could not read the selected image file.'));
+      };
+      img.src = objectUrl;
+    });
+  }
+
+  function openTeamModal(member) {
+    $('teamModalTitle').textContent = member ? 'Edit Team Member' : 'Add Team Member';
+    $('tmId').value = member ? member.id : '';
+    $('tmName').value = member ? member.full_name : '';
+
+    activeRoleTab = 'All';
+    if ($('tmRoleTabs')) {
+      $('tmRoleTabs').querySelectorAll('[data-role-tab]').forEach(function (b) {
+        b.classList.toggle('is-active', b.getAttribute('data-role-tab') === 'All');
+      });
+    }
+    var initialRole = member ? (member.role_title || 'Web & App Development Lead') : 'Web & App Development Lead';
+    setSelectedTeamRole(initialRole, false);
+    if ($('tmDepartment')) {
+      $('tmDepartment').value = member ? (member.department || TEAM_ROLE_DEPT_MAP[initialRole] || 'Web & App') : (TEAM_ROLE_DEPT_MAP[initialRole] || 'Web & App');
+    }
+    closeRoleDropdown();
+
+    $('tmEmail').value = member ? (member.email || '') : '';
+    $('tmContact').value = member ? (member.contact_number || '') : '';
+    $('tmBio').value = member ? (member.bio || '') : '';
+    $('tmImageUrl').value = member ? (member.image_url || '') : '';
+    $('tmPublished').checked = member ? Boolean(member.is_published) : true;
+    $('tmFileInput').value = '';
+    updateTeamBioCounter();
+    if (member && member.image_url) {
+      setTeamUploadState('valid', 'Member photo loaded.', '✓ Ready · 1:1 Portrait DP');
+    } else {
+      setTeamUploadState('neutral', 'Drag & drop or choose a portrait (optional). Framed automatically for clean DP display.', 'Optional · PNG / JPG / WebP · Max 5 MB');
+    }
+    updateTeamPreview();
+    openModal('teamModal');
+  }
+
+  if ($('tmDepartment')) {
+    $('tmDepartment').addEventListener('change', updateTeamPreview);
+  }
+
+  ['tmName', 'tmDepartment', 'tmEmail', 'tmContact', 'tmBio', 'tmImageUrl'].forEach(function (id) {
+    if ($(id)) $(id).addEventListener('input', updateTeamPreview);
+  });
+  if ($('tmBio')) $('tmBio').addEventListener('input', updateTeamBioCounter);
+
+  if ($('addTeamMemberBtn')) $('addTeamMemberBtn').addEventListener('click', function () { openTeamModal(); });
+  if ($('tmPickFileBtn')) $('tmPickFileBtn').addEventListener('click', function () { $('tmFileInput').click(); });
+  if ($('tmClearPhotoBtn')) {
+    $('tmClearPhotoBtn').addEventListener('click', function () {
+      $('tmImageUrl').value = '';
+      $('tmFileInput').value = '';
+      setTeamUploadState('neutral', 'Drag & drop or choose a portrait (optional). Framed automatically for clean DP display.', 'Optional · PNG / JPG / WebP · Max 5 MB');
+      updateTeamPreview();
+    });
+  }
+
+  async function handleTeamPhotoFile(file) {
+    if (!file) return;
+    setTeamUploadState('neutral', 'Formatting ' + file.name + ' to 512×512 DP...', 'Framing & Uploading...');
+    try {
+      var normalizedFile = await cropSquareAvatarFile(file, 512);
+      var url = await uploadMediaFile(normalizedFile, 'team');
+      $('tmImageUrl').value = url;
+      setTeamUploadState('valid', 'Photo framed (512×512 px) & uploaded!', '✓ Ready · 512 × 512 DP');
+      updateTeamPreview();
+      showToast('Member photo uploaded!', 'success');
+    } catch (err) {
+      $('tmFileInput').value = '';
+      setTeamUploadState('invalid', err.message || 'Upload failed.', 'Upload Rejected');
+      showToast(err.message || 'Could not upload photo.', 'error');
+    }
+  }
+
+  if ($('tmFileInput')) {
+    $('tmFileInput').addEventListener('change', function (e) {
+      if (e.target.files && e.target.files[0]) handleTeamPhotoFile(e.target.files[0]);
+    });
+  }
+
+  var tmZone = $('tmUploadZone');
+  if (tmZone) {
+    tmZone.addEventListener('dragover', function (e) { e.preventDefault(); tmZone.classList.add('is-dragover'); });
+    tmZone.addEventListener('dragleave', function () { tmZone.classList.remove('is-dragover'); });
+    tmZone.addEventListener('drop', function (e) {
+      e.preventDefault();
+      tmZone.classList.remove('is-dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handleTeamPhotoFile(e.dataTransfer.files[0]);
+    });
+  }
+
+  if ($('teamSearch')) {
+    $('teamSearch').addEventListener('input', function (e) {
+      state.filters.teamSearch = e.target.value;
+      renderTeamAdminGrid();
+    });
+  }
+
+  if ($('teamDepartmentFilter')) {
+    $('teamDepartmentFilter').addEventListener('change', function (e) {
+      state.filters.teamDepartment = e.target.value;
+      renderTeamAdminGrid();
+    });
+  }
+
+  if ($('teamStatusPills')) {
+    $('teamStatusPills').querySelectorAll('.pill-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('teamStatusPills').querySelectorAll('.pill-btn').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        state.filters.teamStatus = btn.dataset.filter;
+        renderTeamAdminGrid();
+      });
+    });
+  }
+
+  if ($('teamForm')) {
+    $('teamForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (state.teamSchemaMissing) {
+        showToast('Please run admin/schema.sql in Supabase SQL Editor first.', 'error');
+        return;
+      }
+
+      var id = $('tmId').value.trim();
+      var fullName = $('tmName').value.trim();
+      var roleTitle = $('tmRole').value.trim();
+      var department = $('tmDepartment').value.trim() || TEAM_ROLE_DEPT_MAP[roleTitle] || 'Web & App';
+      var rawEmail = $('tmEmail').value.trim();
+      var email = rawEmail || buildProfessionalEmailFromName(fullName);
+      var contact = $('tmContact').value.trim();
+      var bio = $('tmBio').value.trim();
+      var rawImageUrl = $('tmImageUrl').value.trim();
+      var resolvedImg = resolvePreviewImg(rawImageUrl);
+
+      if (fullName.length < 2 || fullName.length > MAX_TM_NAME) {
+        showToast('Name must be between 2 and ' + MAX_TM_NAME + ' characters.', 'error');
+        return;
+      }
+      if (!roleTitle) {
+        showToast('Please select a role.', 'error');
+        return;
+      }
+      if (rawEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(rawEmail)) {
+        showToast('Please enter a valid email address or leave it blank.', 'error');
+        return;
+      }
+      if (contact.length < 6 || !/\d{5,}/.test(contact.replace(/\D/g, ''))) {
+        showToast('Please enter a valid contact number.', 'error');
+        return;
+      }
+      if (bio.length > MAX_TM_BIO) {
+        showToast('Bio must be ' + MAX_TM_BIO + ' characters or less.', 'error');
+        return;
+      }
+      if (rawImageUrl && !resolvedImg) {
+        setTeamUploadState('invalid', 'Please enter a valid photo URL or leave it blank.', 'Invalid URL');
+        showToast('Please enter a valid photo URL or leave it blank.', 'error');
+        return;
+      }
+
+      var existingMember = id ? state.team.find(function (x) { return x.id === id; }) : null;
+      var maxSortOrder = state.team.reduce(function (max, item) {
+        var val = Number(item.sort_order) || 0;
+        return val > max ? val : max;
+      }, 0);
+
+      var payload = {
+        full_name: fullName,
+        role_title: roleTitle,
+        department: department,
+        email: email,
+        contact_number: contact,
+        bio: bio,
+        image_url: rawImageUrl || null,
+        sort_order: existingMember ? (existingMember.sort_order || 0) : (maxSortOrder + 1),
+        is_published: $('tmPublished').checked
+      };
+
+      var btn = $('tmSaveBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      try {
+        var res = id
+          ? await state.client.from('team_members').update(payload).eq('id', id)
+          : await state.client.from('team_members').insert([payload]);
+        if (res.error) throw res.error;
+        closeModal('teamModal');
+        showToast(id ? 'Team member updated!' : 'Team member added to Our Team page!', 'success');
+        await loadAllData();
+      } catch (err) {
+        showToast(err.message || 'Could not save team member.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Team Member';
+      }
+    });
+  }
 
   /* ---------- Start ---------- */
   bootstrapAuth();

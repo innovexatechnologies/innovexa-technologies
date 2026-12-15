@@ -148,6 +148,14 @@
           </span>
           <span id="navPendingCount" class="nav-count">0</span>
         </button>
+
+        <button type="button" class="nav-item" data-tab="team">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Team Members
+          </span>
+          <span id="navTeamCount" class="nav-count">0</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -285,6 +293,17 @@
                   </span>
                   <span class="qa-arrow">→</span>
                 </button>
+
+                <button type="button" id="qaAddTeam" class="qa-item">
+                  <span class="qa-icon blue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  </span>
+                  <span class="qa-text">
+                    <strong>New Team Member</strong>
+                    <small>Add profile to Our Team page</small>
+                  </span>
+                  <span class="qa-arrow">→</span>
+                </button>
               </div>
 
               <div class="summary-block">
@@ -392,6 +411,33 @@
             <button type="button" id="addReviewBtn" class="btn btn-primary">+ Add Review</button>
           </div>
           <div id="reviewsAdminList" class="reviews-admin-list"></div>
+        </section>
+
+        <!-- TAB 5: TEAM MEMBERS -->
+        <section id="tab-team" class="tab-panel" hidden>
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input id="teamSearch" class="input" type="search" placeholder="Search name, role, email, contact...">
+              </div>
+              <select id="teamDepartmentFilter" class="select" style="width:auto;min-width:170px;" aria-label="Filter by practice">
+                <option value="all">All Practices</option>
+                <option value="Web & App">Web &amp; App</option>
+                <option value="E-Commerce">E-Commerce</option>
+                <option value="Digital Marketing">Digital Marketing</option>
+                <option value="AI, Cloud & Design">AI, Cloud &amp; Design</option>
+                <option value="Leadership">Leadership</option>
+              </select>
+              <div class="filter-pills" id="teamStatusPills">
+                <button type="button" class="pill-btn active" data-filter="all">All</button>
+                <button type="button" class="pill-btn" data-filter="published">Published</button>
+                <button type="button" class="pill-btn" data-filter="draft">Hidden</button>
+              </div>
+            </div>
+            <button type="button" id="addTeamMemberBtn" class="btn btn-primary">+ Add Team Member</button>
+          </div>
+          <div id="teamAdminGrid" class="team-admin-grid"></div>
         </section>
 
       </main>
@@ -731,6 +777,133 @@
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-close-modal="reviewModal">Cancel</button>
           <button type="submit" id="rvSaveBtn" class="btn btn-primary">Save Review</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= TEAM MEMBER EDITOR MODAL ================= -->
+  <div id="teamModal" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="teamModalTitle">
+      <div class="modal-header">
+        <h3 id="teamModalTitle">Add Team Member</h3>
+        <button type="button" class="btn btn-ghost btn-icon-only" data-close-modal="teamModal" aria-label="Close">✕</button>
+      </div>
+      <form id="teamForm">
+        <div class="modal-body">
+          <div class="editor-split">
+            <div>
+              <input type="hidden" id="tmId">
+
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="tmName">Full Name * <small>Max 42 chars</small></label>
+                  <input id="tmName" class="input" type="text" maxlength="42" placeholder="e.g. Danish Ali" required>
+                </div>
+
+                <div class="field">
+                  <span class="field-title">Role / Specialization *</span>
+                  <div class="pro-select" id="tmRoleDropdown">
+                    <input type="hidden" id="tmRole" value="Web & App Development Lead" required>
+                    <button type="button" id="tmRoleTrigger" class="pro-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+                      <span id="tmRoleValueText" class="pro-select-value">Web &amp; App Development Lead</span>
+                      <svg class="pro-select-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="4 6 8 10 12 6"></polyline>
+                      </svg>
+                    </button>
+                    <div id="tmRoleMenu" class="pro-select-menu" role="listbox" aria-label="Select team member role" hidden>
+                      <div class="pro-select-tabs" id="tmRoleTabs">
+                        <button type="button" class="pro-select-tab is-active" data-role-tab="All">All</button>
+                        <button type="button" class="pro-select-tab" data-role-tab="Web & App">Web &amp; App</button>
+                        <button type="button" class="pro-select-tab" data-role-tab="E-Commerce">E-Com</button>
+                        <button type="button" class="pro-select-tab" data-role-tab="Digital Marketing">Marketing</button>
+                        <button type="button" class="pro-select-tab" data-role-tab="AI, Cloud & Design">AI/Design</button>
+                        <button type="button" class="pro-select-tab" data-role-tab="Leadership">Lead</button>
+                      </div>
+                      <div class="pro-select-options" id="tmRoleOptions"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="tmEmail">Email Address <small>Optional · Auto from name</small></label>
+                  <input id="tmEmail" class="input" type="email" maxlength="80" placeholder="Auto: d.ali@innovexa.com (if blank)">
+                </div>
+                <div class="field">
+                  <label for="tmContact">Contact Number * <small>Shown on card</small></label>
+                  <input id="tmContact" class="input" type="tel" maxlength="24" placeholder="+92 300 1234567" required>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="tmDepartment">Practice Category <small>Auto-matched from role</small></label>
+                <select id="tmDepartment" class="select">
+                  <option value="Web & App">Web &amp; App</option>
+                  <option value="E-Commerce">E-Commerce</option>
+                  <option value="Digital Marketing">Digital Marketing</option>
+                  <option value="AI, Cloud & Design">AI, Cloud &amp; Design</option>
+                  <option value="Leadership">Leadership</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="tmBio">Short Bio <small>Optional · Max 120 chars</small></label>
+                <textarea id="tmBio" class="textarea" rows="2" maxlength="120" placeholder="Concise summary of expertise and core focus..."></textarea>
+                <div class="field-meta-row">
+                  <span>Shown in full on every card</span>
+                  <span id="tmBioCount" class="char-badge">0 / 120</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <span class="field-title">Member Profile Photo <small>Optional · Face-centered 1:1 DP</small></span>
+                <div id="tmUploadZone" class="upload-zone">
+                  <input id="tmFileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                  <div class="tm-upload-row">
+                    <div id="tmUploadAvatarPreview" class="tm-upload-dp" aria-hidden="true"><span>DA</span></div>
+                    <div class="tm-upload-info">
+                      <div class="tm-upload-btns">
+                        <button type="button" id="tmPickFileBtn" class="btn btn-secondary btn-sm">Upload Member Photo</button>
+                        <button type="button" id="tmClearPhotoBtn" class="btn btn-ghost btn-sm" hidden>Remove</button>
+                      </div>
+                      <p id="tmUploadStatus">Drag &amp; drop or choose a portrait (optional). Framed automatically for clean DP display.</p>
+                      <span id="tmDimBadge" class="upload-spec-pill">Optional · PNG / JPG / WebP · Max 5 MB</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="tmImageUrl">Photo URL <small>Optional · Auto-filled on upload</small></label>
+                <input id="tmImageUrl" class="input" type="text" placeholder="https://... (optional — uses initials avatar if blank)">
+              </div>
+
+              <div class="switch-row">
+                <div class="switch-row-text">
+                  <strong>Publish on Our Team Page</strong>
+                  <small>Visible immediately on Our Team page</small>
+                </div>
+                <label class="toggle">
+                  <input id="tmPublished" type="checkbox" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="preview-box">
+              <div class="preview-label">
+                <span>Live Team Card Preview</span>
+                <span>1:1 Uniform</span>
+              </div>
+              <div id="tmLivePreview"></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="teamModal">Cancel</button>
+          <button type="submit" id="tmSaveBtn" class="btn btn-primary">Save Team Member</button>
         </div>
       </form>
     </div>
