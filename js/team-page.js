@@ -279,6 +279,36 @@
     }).join('');
   }
 
+  var BASE_PRACTICES = ['Web & App', 'E-Commerce', 'Digital Marketing', 'AI, Cloud & Design', 'Leadership'];
+
+  function syncPublicFilterTabs() {
+    var filters = document.getElementById('teamFilters');
+    if (!filters) return;
+
+    var seen = {};
+    var tabs = ['All'];
+    BASE_PRACTICES.forEach(function (p) {
+      seen[p] = true;
+      tabs.push(p);
+    });
+    teamState.members.forEach(function (m) {
+      var dept = String(m.department || '').trim();
+      if (dept && !seen[dept]) {
+        seen[dept] = true;
+        tabs.push(dept);
+      }
+    });
+
+    if (tabs.indexOf(teamState.activeFilter) === -1) {
+      teamState.activeFilter = 'All';
+    }
+
+    filters.innerHTML = tabs.map(function (tabName) {
+      var active = tabName === teamState.activeFilter;
+      return '<button type="button" class="team-filter-btn' + (active ? ' is-active' : '') + '" data-filter="' + escapeHtml(tabName) + '" role="tab" aria-selected="' + (active ? 'true' : 'false') + '">' + escapeHtml(tabName) + '</button>';
+    }).join('');
+  }
+
   function initTeamFilters() {
     var filters = document.getElementById('teamFilters');
     if (!filters) return;
@@ -303,6 +333,7 @@
     if (!DB || !DB.isConfigured()) {
       teamState.members = [];
       teamState.loaded = true;
+      syncPublicFilterTabs();
       renderTeamGrid();
       return;
     }
@@ -315,6 +346,7 @@
       teamState.members = [];
     } finally {
       teamState.loaded = true;
+      syncPublicFilterTabs();
       renderTeamGrid();
     }
   }

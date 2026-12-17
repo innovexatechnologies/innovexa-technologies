@@ -107,6 +107,7 @@
       var openSelect = document.querySelector('.pro-select.is-open');
       if (openSelect) {
         closeRoleDropdown();
+        closeDeptDropdown();
         return;
       }
       document.querySelectorAll('.modal-backdrop').forEach(function (m) { m.hidden = true; });
@@ -1591,10 +1592,77 @@
     return words[0].charAt(0) + '.' + words[words.length - 1] + '@innovexa.com';
   }
 
-  var TEAM_ROLE_OPTIONS = Object.keys(TEAM_ROLE_DEPT_MAP).map(function (title) {
-    return { title: title, department: TEAM_ROLE_DEPT_MAP[title] };
-  });
+  var BASE_DEPARTMENTS = ['Web & App', 'E-Commerce', 'Digital Marketing', 'AI, Cloud & Design', 'Leadership'];
   var activeRoleTab = 'All';
+  var roleSearchActive = false;
+  var deptSearchActive = false;
+
+  function getAllDepartments() {
+    var seen = {};
+    var list = [];
+    BASE_DEPARTMENTS.forEach(function (d) {
+      seen[d] = true;
+      list.push(d);
+    });
+    state.team.forEach(function (m) {
+      var d = String(m.department || '').trim();
+      if (d && !seen[d]) {
+        seen[d] = true;
+        list.push(d);
+      }
+    });
+    return list;
+  }
+
+  function getAllRoleEntries() {
+    var seen = {};
+    var list = [];
+    Object.keys(TEAM_ROLE_DEPT_MAP).forEach(function (title) {
+      seen[title.toLowerCase()] = true;
+      list.push({ title: title, department: TEAM_ROLE_DEPT_MAP[title] });
+    });
+    state.team.forEach(function (m) {
+      var title = String(m.role_title || '').trim();
+      var dept = String(m.department || '').trim() || 'Web & App';
+      if (title && !seen[title.toLowerCase()]) {
+        seen[title.toLowerCase()] = true;
+        list.push({ title: title, department: dept, isCustomSaved: true });
+      }
+    });
+    return list;
+  }
+
+  function syncTeamToolbarDepartmentFilter() {
+    var sel = $('teamDepartmentFilter');
+    if (!sel) return;
+    var current = state.filters.teamDepartment || 'all';
+    var depts = getAllDepartments();
+    sel.innerHTML =
+      '<option value="all">All Practices</option>' +
+      depts.map(function (d) {
+        return '<option value="' + esc(d) + '">' + esc(d) + '</option>';
+      }).join('');
+    sel.value = depts.indexOf(current) !== -1 || current === 'all' ? current : 'all';
+  }
+
+  function syncRoleCategoryTabs() {
+    var tabs = $('tmRoleTabs');
+    if (!tabs) return;
+    var depts = getAllDepartments();
+    var shortLabel = {
+      'Web & App': 'Web & App',
+      'E-Commerce': 'E-Com',
+      'Digital Marketing': 'Marketing',
+      'AI, Cloud & Design': 'AI/Design',
+      'Leadership': 'Lead'
+    };
+    tabs.innerHTML =
+      '<button type="button" class="pro-select-tab' + (activeRoleTab === 'All' ? ' is-active' : '') + '" data-role-tab="All">All</button>' +
+      depts.map(function (d) {
+        var label = shortLabel[d] || d;
+        return '<button type="button" class="pro-select-tab' + (activeRoleTab === d ? ' is-active' : '') + '" data-role-tab="' + esc(d) + '">' + esc(label) + '</button>';
+      }).join('');
+  }
 
   function closeRoleDropdown() {
     var dd = $('tmRoleDropdown');
@@ -1603,21 +1671,49 @@
     if (dd) dd.classList.remove('is-open');
     if (menu) menu.hidden = true;
     if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    roleSearchActive = false;
+  }
+
+  function closeDeptDropdown() {
+    var dd = $('tmDeptDropdown');
+    var menu = $('tmDeptMenu');
+    var trigger = $('tmDeptTrigger');
+    if (dd) dd.classList.remove('is-open');
+    if (menu) menu.hidden = true;
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    deptSearchActive = false;
   }
 
   function renderRoleDropdownOptions() {
     var container = $('tmRoleOptions');
-    var currentVal = $('tmRole') ? $('tmRole').value : '';
+    var inputEl = $('tmRole');
+    var currentVal = inputEl ? inputEl.value.trim() : '';
+    var query = roleSearchActive ? currentVal.toLowerCase() : '';
     if (!container) return;
 
+    var allEntries = getAllRoleEntries();
+    var hasExactMatch = currentVal && allEntries.some(function (opt) {
+      return opt.title.toLowerCase() === currentVal.toLowerCase();
+    });
+
+    var customBanner = '';
+    if (roleSearchActive && currentVal && !hasExactMatch) {
+      customBanner =
+        '<button type="button" class="pro-select-custom-btn" data-use-custom-role="' + esc(currentVal) + '">' +
+          '<span>+ Use custom role: “' + esc(currentVal) + '”</span>' +
+          '<small>Custom</small>' +
+        '</button>';
+    }
+
     var groups = {};
-    TEAM_ROLE_OPTIONS.forEach(function (opt) {
+    allEntries.forEach(function (opt) {
       if (activeRoleTab !== 'All' && opt.department !== activeRoleTab) return;
+      if (query && opt.title.toLowerCase().indexOf(query) === -1 && opt.department.toLowerCase().indexOf(query) === -1) return;
       if (!groups[opt.department]) groups[opt.department] = [];
       groups[opt.department].push(opt.title);
     });
 
-    var html = Object.keys(groups).map(function (deptName) {
+    var listHtml = Object.keys(groups).map(function (deptName) {
       var header = activeRoleTab === 'All'
         ? '<div class="pro-select-group-label">' + esc(deptName) + '</div>'
         : '';
@@ -1633,26 +1729,83 @@
       return header + items;
     }).join('');
 
-    container.innerHTML = html;
+    if (!listHtml && !customBanner) {
+      listHtml = '<div style="padding:10px;font-size:0.8rem;color:var(--text-dim);text-align:center;">Type any role name above to add it as custom.</div>';
+    }
+
+    container.innerHTML = customBanner + listHtml;
+  }
+
+  function renderDeptDropdownOptions() {
+    var container = $('tmDeptOptions');
+    var inputEl = $('tmDepartment');
+    var currentVal = inputEl ? inputEl.value.trim() : '';
+    var query = deptSearchActive ? currentVal.toLowerCase() : '';
+    if (!container) return;
+
+    var allDepts = getAllDepartments();
+    var hasExactMatch = currentVal && allDepts.some(function (d) {
+      return d.toLowerCase() === currentVal.toLowerCase();
+    });
+
+    var customBanner = '';
+    if (deptSearchActive && currentVal && !hasExactMatch) {
+      customBanner =
+        '<button type="button" class="pro-select-custom-btn" data-use-custom-dept="' + esc(currentVal) + '">' +
+          '<span>+ Add custom category: “' + esc(currentVal) + '”</span>' +
+          '<small>Custom</small>' +
+        '</button>';
+    }
+
+    var filtered = allDepts.filter(function (d) {
+      return !query || d.toLowerCase().indexOf(query) !== -1;
+    });
+
+    var listHtml = filtered.map(function (deptName) {
+      var selected = deptName === currentVal;
+      return (
+        '<button type="button" class="pro-select-option' + (selected ? ' is-selected' : '') + '" role="option" aria-selected="' + (selected ? 'true' : 'false') + '" data-dept-value="' + esc(deptName) + '">' +
+          '<span>' + esc(deptName) + '</span>' +
+          (selected ? '<span class="pro-select-check">✓</span>' : '') +
+        '</button>'
+      );
+    }).join('');
+
+    container.innerHTML = customBanner + listHtml;
   }
 
   function setSelectedTeamRole(roleValue, syncDepartment) {
-    var nextRole = TEAM_ROLE_DEPT_MAP[roleValue] ? roleValue : 'Web & App Development Lead';
+    var nextRole = String(roleValue || '').trim() || 'Web & App Development Lead';
     if ($('tmRole')) $('tmRole').value = nextRole;
-    if ($('tmRoleValueText')) $('tmRoleValueText').textContent = nextRole;
-    if (syncDepartment !== false) {
-      var mappedDept = TEAM_ROLE_DEPT_MAP[nextRole];
-      if (mappedDept && $('tmDepartment')) $('tmDepartment').value = mappedDept;
+    if (syncDepartment) {
+      var match = getAllRoleEntries().find(function (opt) { return opt.title === nextRole; });
+      if (match && match.department && $('tmDepartment')) {
+        $('tmDepartment').value = match.department;
+      }
     }
     renderRoleDropdownOptions();
   }
 
   function openRoleDropdown() {
+    closeDeptDropdown();
     var dd = $('tmRoleDropdown');
     var menu = $('tmRoleMenu');
     var trigger = $('tmRoleTrigger');
     if (!dd || !menu || !trigger) return;
+    syncRoleCategoryTabs();
     renderRoleDropdownOptions();
+    dd.classList.add('is-open');
+    menu.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+  }
+
+  function openDeptDropdown() {
+    closeRoleDropdown();
+    var dd = $('tmDeptDropdown');
+    var menu = $('tmDeptMenu');
+    var trigger = $('tmDeptTrigger');
+    if (!dd || !menu || !trigger) return;
+    renderDeptDropdownOptions();
     dd.classList.add('is-open');
     menu.hidden = false;
     trigger.setAttribute('aria-expanded', 'true');
@@ -1660,17 +1813,44 @@
 
   (function initCustomRoleDropdown() {
     var dd = $('tmRoleDropdown');
+    var inputEl = $('tmRole');
     var trigger = $('tmRoleTrigger');
     var menu = $('tmRoleMenu');
     var tabs = $('tmRoleTabs');
     var options = $('tmRoleOptions');
-    if (!dd || !trigger || !menu) return;
+    if (!dd || !inputEl || !trigger || !menu) return;
 
     trigger.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
-      if (dd.classList.contains('is-open')) closeRoleDropdown();
-      else openRoleDropdown();
+      if (dd.classList.contains('is-open')) {
+        closeRoleDropdown();
+      } else {
+        roleSearchActive = false;
+        openRoleDropdown();
+      }
+    });
+
+    inputEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (!dd.classList.contains('is-open')) {
+        roleSearchActive = false;
+        openRoleDropdown();
+      }
+    });
+
+    inputEl.addEventListener('input', function () {
+      roleSearchActive = true;
+      if (!dd.classList.contains('is-open')) openRoleDropdown();
+      else renderRoleDropdownOptions();
+      updateTeamPreview();
+    });
+
+    inputEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && dd.classList.contains('is-open')) {
+        e.preventDefault();
+        closeRoleDropdown();
+      }
     });
 
     menu.addEventListener('click', function (e) {
@@ -1683,15 +1863,21 @@
         if (!tabBtn) return;
         e.stopPropagation();
         activeRoleTab = tabBtn.getAttribute('data-role-tab') || 'All';
-        tabs.querySelectorAll('[data-role-tab]').forEach(function (b) {
-          b.classList.toggle('is-active', b === tabBtn);
-        });
+        syncRoleCategoryTabs();
         renderRoleDropdownOptions();
       });
     }
 
     if (options) {
       options.addEventListener('click', function (e) {
+        var customBtn = e.target.closest('[data-use-custom-role]');
+        if (customBtn) {
+          e.stopPropagation();
+          inputEl.value = customBtn.getAttribute('data-use-custom-role') || inputEl.value;
+          updateTeamPreview();
+          closeRoleDropdown();
+          return;
+        }
         var optBtn = e.target.closest('[data-role-value]');
         if (!optBtn) return;
         e.stopPropagation();
@@ -1707,14 +1893,91 @@
         closeRoleDropdown();
       }
     });
+  })();
 
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && dd.classList.contains('is-open')) {
+  (function initCustomDeptDropdown() {
+    var dd = $('tmDeptDropdown');
+    var inputEl = $('tmDepartment');
+    var trigger = $('tmDeptTrigger');
+    var menu = $('tmDeptMenu');
+    var options = $('tmDeptOptions');
+    if (!dd || !inputEl || !trigger || !menu) return;
+
+    trigger.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (dd.classList.contains('is-open')) {
+        closeDeptDropdown();
+      } else {
+        deptSearchActive = false;
+        openDeptDropdown();
+      }
+    });
+
+    inputEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (!dd.classList.contains('is-open')) {
+        deptSearchActive = false;
+        openDeptDropdown();
+      }
+    });
+
+    inputEl.addEventListener('input', function () {
+      deptSearchActive = true;
+      if (!dd.classList.contains('is-open')) openDeptDropdown();
+      else renderDeptDropdownOptions();
+      updateTeamPreview();
+    });
+
+    inputEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && dd.classList.contains('is-open')) {
+        e.preventDefault();
+        closeDeptDropdown();
+      }
+    });
+
+    menu.addEventListener('click', function (e) {
+      e.stopPropagation();
+    });
+
+    if (options) {
+      options.addEventListener('click', function (e) {
+        var customBtn = e.target.closest('[data-use-custom-dept]');
+        if (customBtn) {
+          e.stopPropagation();
+          inputEl.value = customBtn.getAttribute('data-use-custom-dept') || inputEl.value;
+          updateTeamPreview();
+          closeDeptDropdown();
+          return;
+        }
+        var optBtn = e.target.closest('[data-dept-value]');
+        if (!optBtn) return;
         e.stopPropagation();
-        closeRoleDropdown();
+        inputEl.value = optBtn.getAttribute('data-dept-value') || 'Web & App';
+        updateTeamPreview();
+        closeDeptDropdown();
+      });
+    }
+
+    document.addEventListener('click', function (e) {
+      if (dd.classList.contains('is-open') && !dd.contains(e.target)) {
+        closeDeptDropdown();
       }
     });
   })();
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if ($('tmRoleDropdown') && $('tmRoleDropdown').classList.contains('is-open')) {
+        e.stopPropagation();
+        closeRoleDropdown();
+      }
+      if ($('tmDeptDropdown') && $('tmDeptDropdown').classList.contains('is-open')) {
+        e.stopPropagation();
+        closeDeptDropdown();
+      }
+    }
+  });
 
   function updateTeamBioCounter() {
     var counter = $('tmBioCount');
@@ -1816,6 +2079,7 @@
   }
 
   function renderTeamAdminGrid() {
+    syncTeamToolbarDepartmentFilter();
     var grid = $('teamAdminGrid');
     if (!grid) return;
 
@@ -1959,17 +2223,14 @@
     $('tmName').value = member ? member.full_name : '';
 
     activeRoleTab = 'All';
-    if ($('tmRoleTabs')) {
-      $('tmRoleTabs').querySelectorAll('[data-role-tab]').forEach(function (b) {
-        b.classList.toggle('is-active', b.getAttribute('data-role-tab') === 'All');
-      });
-    }
+    syncRoleCategoryTabs();
     var initialRole = member ? (member.role_title || 'Web & App Development Lead') : 'Web & App Development Lead';
     setSelectedTeamRole(initialRole, false);
     if ($('tmDepartment')) {
       $('tmDepartment').value = member ? (member.department || TEAM_ROLE_DEPT_MAP[initialRole] || 'Web & App') : (TEAM_ROLE_DEPT_MAP[initialRole] || 'Web & App');
     }
     closeRoleDropdown();
+    closeDeptDropdown();
 
     $('tmEmail').value = member ? (member.email || '') : '';
     $('tmContact').value = member ? (member.contact_number || '') : '';
@@ -1987,11 +2248,7 @@
     openModal('teamModal');
   }
 
-  if ($('tmDepartment')) {
-    $('tmDepartment').addEventListener('change', updateTeamPreview);
-  }
-
-  ['tmName', 'tmDepartment', 'tmEmail', 'tmContact', 'tmBio', 'tmImageUrl'].forEach(function (id) {
+  ['tmName', 'tmEmail', 'tmContact', 'tmBio', 'tmImageUrl'].forEach(function (id) {
     if ($(id)) $(id).addEventListener('input', updateTeamPreview);
   });
   if ($('tmBio')) $('tmBio').addEventListener('input', updateTeamBioCounter);
@@ -2077,7 +2334,7 @@
       var id = $('tmId').value.trim();
       var fullName = $('tmName').value.trim();
       var roleTitle = $('tmRole').value.trim();
-      var department = $('tmDepartment').value.trim() || TEAM_ROLE_DEPT_MAP[roleTitle] || 'Web & App';
+      var department = $('tmDepartment').value.trim();
       var rawEmail = $('tmEmail').value.trim();
       var email = rawEmail || buildProfessionalEmailFromName(fullName);
       var contact = $('tmContact').value.trim();
@@ -2089,8 +2346,12 @@
         showToast('Name must be between 2 and ' + MAX_TM_NAME + ' characters.', 'error');
         return;
       }
-      if (!roleTitle) {
-        showToast('Please select a role.', 'error');
+      if (!roleTitle || roleTitle.length > 55) {
+        showToast('Please enter or select a valid role (max 55 chars).', 'error');
+        return;
+      }
+      if (!department || department.length > 36) {
+        showToast('Please enter or select a practice category (max 36 chars).', 'error');
         return;
       }
       if (rawEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(rawEmail)) {

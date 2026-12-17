@@ -802,15 +802,16 @@
                 </div>
 
                 <div class="field">
-                  <span class="field-title">Role / Specialization *</span>
+                  <span class="field-title">Role / Specialization * <small>Select or type custom</small></span>
                   <div class="pro-select" id="tmRoleDropdown">
-                    <input type="hidden" id="tmRole" value="Web & App Development Lead" required>
-                    <button type="button" id="tmRoleTrigger" class="pro-select-trigger" aria-haspopup="listbox" aria-expanded="false">
-                      <span id="tmRoleValueText" class="pro-select-value">Web &amp; App Development Lead</span>
-                      <svg class="pro-select-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <polyline points="4 6 8 10 12 6"></polyline>
-                      </svg>
-                    </button>
+                    <div class="pro-select-combobox">
+                      <input id="tmRole" class="pro-select-input" type="text" maxlength="55" placeholder="Select or type custom role..." autocomplete="off" value="Web & App Development Lead" required>
+                      <button type="button" id="tmRoleTrigger" class="pro-select-caret-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle role dropdown">
+                        <svg class="pro-select-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polyline points="4 6 8 10 12 6"></polyline>
+                        </svg>
+                      </button>
+                    </div>
                     <div id="tmRoleMenu" class="pro-select-menu" role="listbox" aria-label="Select team member role" hidden>
                       <div class="pro-select-tabs" id="tmRoleTabs">
                         <button type="button" class="pro-select-tab is-active" data-role-tab="All">All</button>
@@ -838,14 +839,20 @@
               </div>
 
               <div class="field">
-                <label for="tmDepartment">Practice Category <small>Auto-matched from role</small></label>
-                <select id="tmDepartment" class="select">
-                  <option value="Web & App">Web &amp; App</option>
-                  <option value="E-Commerce">E-Commerce</option>
-                  <option value="Digital Marketing">Digital Marketing</option>
-                  <option value="AI, Cloud & Design">AI, Cloud &amp; Design</option>
-                  <option value="Leadership">Leadership</option>
-                </select>
+                <span class="field-title">Practice Category * <small>Select or type custom</small></span>
+                <div class="pro-select" id="tmDeptDropdown">
+                  <div class="pro-select-combobox">
+                    <input id="tmDepartment" class="pro-select-input" type="text" maxlength="36" placeholder="Select or type custom category..." autocomplete="off" value="Web & App" required>
+                    <button type="button" id="tmDeptTrigger" class="pro-select-caret-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle category dropdown">
+                      <svg class="pro-select-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="4 6 8 10 12 6"></polyline>
+                      </svg>
+                    </button>
+                  </div>
+                  <div id="tmDeptMenu" class="pro-select-menu" role="listbox" aria-label="Select practice category" hidden>
+                    <div class="pro-select-options" id="tmDeptOptions"></div>
+                  </div>
+                </div>
               </div>
 
               <div class="field">
