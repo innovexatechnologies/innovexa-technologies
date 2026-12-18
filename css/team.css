@@ -592,20 +592,17 @@ body.team-page {
   font-size: 1.1rem;
   font-weight: 700;
   color: #ffffff;
-  line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.28;
+  overflow-wrap: break-word;
 }
 
 .member-role {
-  margin: 3px 0 0;
+  margin: 4px 0 0;
   font-size: 13.5px;
   font-weight: 500;
   color: #b7c8e8;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.38;
+  overflow-wrap: break-word;
 }
 
 .member-bio {

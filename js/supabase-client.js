@@ -117,6 +117,9 @@
     }
     var opts = options || {};
     var useMemoryAuth = opts.persistSession === false;
+    var detectSessionInUrl = opts.detectSessionInUrl !== undefined
+      ? Boolean(opts.detectSessionInUrl)
+      : !useMemoryAuth;
 
     if (!useMemoryAuth && cachedClient) {
       return Promise.resolve(cachedClient);
@@ -131,7 +134,7 @@
           auth: {
             persistSession: !useMemoryAuth,
             autoRefreshToken: true,
-            detectSessionInUrl: !useMemoryAuth
+            detectSessionInUrl: detectSessionInUrl
           }
         });
         if (!useMemoryAuth) {

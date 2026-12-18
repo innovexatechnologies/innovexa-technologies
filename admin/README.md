@@ -11,16 +11,37 @@ Follow these 4 quick steps to connect your website and Admin Panel to Supabase:
    - Public Storage bucket: `innovexa-media`
    - Initial seed data matching your current website
 
-## 2. Create Your Admin Account
-1. In Supabase Dashboard → **Authentication** → **Users** → **Add user** → Create your admin email & password (check **Auto Confirm User**).
-2. Copy the new user's **UUID** from the Users table.
-3. Run this SQL in **SQL Editor** (replace with your UUID and email):
+## 2. Configure the Official Admin Account (`innovexa.technologies01@gmail.com`)
+1. In Supabase Dashboard → **Authentication** → **Users**:
+   - Delete or remove any old admin user if you are replacing credentials.
+   - Click **Add user** → **Create new user** with email `innovexa.technologies01@gmail.com` and your admin password (check **Auto Confirm User**).
+2. Run this SQL in **SQL Editor** to automatically link that user and remove older emails from `public.admin_users`:
    ```sql
+   delete from public.admin_users
+   where lower(email) <> 'innovexa.technologies01@gmail.com';
+
    insert into public.admin_users (user_id, email, full_name)
-   values ('YOUR-USER-UUID-HERE', 'your-admin@innovexa.com', 'Innovexa Admin');
+   select id, email, 'Innovexa Admin'
+   from auth.users
+   where lower(email) = 'innovexa.technologies01@gmail.com'
+   on conflict (user_id) do update
+     set email = excluded.email,
+         full_name = excluded.full_name;
    ```
 
-## 3. Add Your Supabase Keys to the Website
+## 3. Enable Two-Step Gmail Confirmation in Supabase Auth
+Every Admin sign-in checks email + password first, then sends a confirmation message to `innovexa.technologies01@gmail.com` before granting access:
+1. In Supabase Dashboard → **Authentication** → **URL Configuration**:
+   - Set **Site URL** to your live domain (e.g. `https://your-site.vercel.app`).
+   - Under **Redirect URLs**, add:
+     - `https://your-site.vercel.app/admin`
+     - `https://your-site.vercel.app/admin/index.html`
+     - `http://localhost:8080/admin/index.html` (for local testing)
+2. In **Authentication** → **Email Templates** → **Magic Link**:
+   - Keep `{{ .ConfirmationURL }}` for one-click **Sign in** confirmation directly from Gmail.
+3. *(Recommended)* In **Project Settings** → **Auth** → **SMTP Settings**, configure your Gmail SMTP (using a Google App Password) or Resend so confirmation emails deliver reliably without hitting Supabase's built-in 2 emails/hour limit.
+
+## 4. Add Your Supabase Keys to the Website
 Open `js/supabase-config.js` and paste your **Project URL** and **Anon (public) Key** (from Supabase Dashboard → **Project Settings** → **API**):
 ```js
 window.INNOVEXA_SUPABASE_CONFIG = {
@@ -30,8 +51,9 @@ window.INNOVEXA_SUPABASE_CONFIG = {
 };
 ```
 
-## 4. Open Your Website & Admin Panel
+## 5. Open Your Website & Admin Panel
 - Public Products: `products.html`
 - Public Blog: `blog.html`
 - Public Reviews (Submit + Approved Reviews): `reviews.html`
+- Public Team: `team.html`
 - **Admin Panel:** `admin/index.html` (or `/admin`)

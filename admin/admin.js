@@ -59,6 +59,191 @@
     authAlert.textContent = message || '';
   }
 
+  /* ---------- Unified Dropdown + Custom Typing Control ---------- */
+  var proSelectInstances = [];
+
+  function closeOtherProSelects(activeDropdown) {
+    proSelectInstances.forEach(function (inst) {
+      if (inst.dd !== activeDropdown) inst.close(false);
+    });
+  }
+
+  function closeAllProSelects() {
+    proSelectInstances.forEach(function (inst) {
+      inst.close(false);
+    });
+  }
+
+  function createProSelect(cfg) {
+    var dd = $(cfg.dropdownId);
+    var input = $(cfg.inputId);
+    var toggle = $(cfg.toggleId);
+    var menu = $(cfg.menuId);
+    var options = $(cfg.optionsId);
+
+    function isOpen() {
+      return Boolean(dd && dd.classList.contains('is-open'));
+    }
+
+    function isCustom() {
+      return Boolean(dd && dd.classList.contains('is-custom'));
+    }
+
+    function setInvalid(flag) {
+      if (dd) dd.classList.toggle('is-invalid', Boolean(flag));
+    }
+
+    function close(restoreFocus) {
+      if (dd) dd.classList.remove('is-open');
+      if (menu) menu.hidden = true;
+      if (input) input.setAttribute('aria-expanded', 'false');
+      if (restoreFocus && input && isCustom()) {
+        input.focus();
+      }
+    }
+
+    function open() {
+      if (!dd || !menu || !input) return;
+      closeOtherProSelects(dd);
+      if (typeof cfg.onBeforeOpen === 'function') cfg.onBeforeOpen();
+      if (typeof cfg.renderOptions === 'function') cfg.renderOptions();
+      dd.classList.add('is-open');
+      menu.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+      if (options) options.scrollTop = 0;
+      window.requestAnimationFrame(function () {
+        if (menu && !menu.hidden && typeof menu.scrollIntoView === 'function') {
+          menu.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      });
+    }
+
+    function setMode(mode, value, opts) {
+      if (!dd || !input) return;
+      var focusInput = Boolean(opts && opts.focus);
+      setInvalid(false);
+
+      if (mode === 'other') {
+        dd.classList.add('is-custom');
+        input.readOnly = false;
+        input.value = value != null ? String(value) : '';
+        input.placeholder = cfg.customPlaceholder;
+        input.title = input.value;
+        if (focusInput) {
+          input.focus();
+          if (typeof input.setSelectionRange === 'function') {
+            var pos = input.value.length;
+            input.setSelectionRange(pos, pos);
+          }
+        }
+        return;
+      }
+
+      var nextVal = String(value || '').trim();
+      dd.classList.remove('is-custom');
+      input.readOnly = true;
+      input.value = nextVal;
+      input.placeholder = cfg.selectPlaceholder;
+      input.title = nextVal;
+    }
+
+    var instance = {
+      dd: dd,
+      open: open,
+      close: close,
+      setMode: setMode,
+      isCustom: isCustom,
+      isOpen: isOpen,
+      setInvalid: setInvalid,
+      focus: function () { if (input) input.focus(); }
+    };
+
+    if (dd) {
+      proSelectInstances.push(instance);
+    }
+
+    if (dd && input && toggle && menu) {
+      input.addEventListener('click', function (e) {
+        closeOtherProSelects(dd);
+        if (isCustom()) {
+          if (isOpen()) close(false);
+          return;
+        }
+        e.stopPropagation();
+        if (isOpen()) close(false);
+        else open();
+      });
+
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (!isCustom()) {
+            if (isOpen()) close(false);
+            else open();
+          } else if (isOpen()) {
+            close(false);
+          }
+          return;
+        }
+        if (!isCustom() && (e.key === ' ' || e.key === 'ArrowDown')) {
+          e.preventDefault();
+          if (!isOpen()) open();
+          return;
+        }
+        if (e.key === 'Escape' && isOpen()) {
+          e.preventDefault();
+          e.stopPropagation();
+          close(true);
+        }
+      });
+
+      input.addEventListener('input', function () {
+        setInvalid(false);
+        input.title = input.value;
+        if (typeof cfg.onInput === 'function') cfg.onInput(input.value);
+      });
+
+      toggle.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (isOpen()) close(true);
+        else open();
+      });
+
+      menu.addEventListener('click', function (e) {
+        e.stopPropagation();
+      });
+
+      if (options) {
+        options.addEventListener('click', function (e) {
+          var otherBtn = e.target.closest('[' + cfg.otherAttr + ']');
+          if (otherBtn) {
+            e.stopPropagation();
+            close(false);
+            setMode('other', '', { focus: true });
+            if (typeof cfg.renderOptions === 'function') cfg.renderOptions();
+            if (typeof cfg.onSelectOther === 'function') cfg.onSelectOther();
+            return;
+          }
+          var optBtn = e.target.closest('[' + cfg.valueAttr + ']');
+          if (!optBtn) return;
+          e.stopPropagation();
+          var val = optBtn.getAttribute(cfg.valueAttr) || '';
+          close(false);
+          if (typeof cfg.onSelectOption === 'function') cfg.onSelectOption(val);
+        });
+      }
+
+      document.addEventListener('click', function (e) {
+        if (isOpen() && !dd.contains(e.target)) {
+          close(false);
+        }
+      });
+    }
+
+    return instance;
+  }
+
   /* ---------- Modal Helpers ---------- */
   function openModal(id) {
     var modal = $(id);
@@ -68,6 +253,7 @@
   function closeModal(id) {
     var modal = $(id);
     if (modal) modal.hidden = true;
+    closeAllProSelects();
   }
 
   function openConfirm(title, message, proceedLabel, onProceed, btnVariantClass) {
@@ -98,19 +284,21 @@
 
   document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
     backdrop.addEventListener('click', function (e) {
-      if (e.target === backdrop) backdrop.hidden = true;
+      if (e.target === backdrop) closeModal(backdrop.id);
     });
   });
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-      var openSelect = document.querySelector('.pro-select.is-open');
-      if (openSelect) {
-        closeRoleDropdown();
-        closeDeptDropdown();
+      var openInst = proSelectInstances.find(function (inst) { return inst.isOpen(); });
+      if (openInst) {
+        e.preventDefault();
+        openInst.close(openInst.isCustom());
         return;
       }
-      document.querySelectorAll('.modal-backdrop').forEach(function (m) { m.hidden = true; });
+      document.querySelectorAll('.modal-backdrop').forEach(function (m) {
+        if (!m.hidden) closeModal(m.id);
+      });
     }
   });
 
@@ -214,23 +402,108 @@
     pwd.type = pwd.type === 'password' ? 'text' : 'password';
   });
 
-  /* ---------- Auth & Admin Verification ---------- */
+  /* ---------- Auth & Official Gmail Two-Step Verification ---------- */
+  var OFFICIAL_ADMIN_EMAIL = 'innovexa.technologies01@gmail.com';
+  var pendingEmailVerification = null;
+  var resendCooldownTimer = null;
+  var authBroadcast = typeof window.BroadcastChannel === 'function'
+    ? new window.BroadcastChannel('innovexa_admin_auth')
+    : null;
+
+  if (authBroadcast) {
+    authBroadcast.addEventListener('message', function (evt) {
+      if (evt && evt.data && evt.data.type === 'gmail-confirmed' && pendingEmailVerification) {
+        if ($('otpStatusBadge')) $('otpStatusBadge').classList.add('is-confirmed');
+        if ($('otpStatusText')) $('otpStatusText').textContent = 'Confirmed! Admin Studio Open';
+        showAuthAlert('Gmail confirmation verified! Your Admin Studio dashboard is now open in the confirmed tab.', 'success');
+      }
+    });
+  }
+
+  function isOfficialAdminEmail(email) {
+    return String(email || '').trim().toLowerCase() === OFFICIAL_ADMIN_EMAIL;
+  }
+
+  function showAuthStep(step) {
+    var isOtp = step === 'otp';
+    var targetEmail = (pendingEmailVerification && pendingEmailVerification.email) || OFFICIAL_ADMIN_EMAIL;
+    if ($('loginForm')) $('loginForm').hidden = isOtp;
+    if ($('otpVerifyWrap')) $('otpVerifyWrap').hidden = !isOtp;
+    if ($('otpTargetEmail')) $('otpTargetEmail').textContent = targetEmail;
+    if ($('otpStepEmail')) $('otpStepEmail').textContent = targetEmail;
+    if (!isOtp) {
+      if ($('otpStatusBadge')) $('otpStatusBadge').classList.remove('is-confirmed');
+      if ($('otpStatusText')) $('otpStatusText').textContent = 'Waiting for Gmail Confirmation';
+    }
+  }
+
+  function clearResendCooldown() {
+    if (resendCooldownTimer) {
+      window.clearInterval(resendCooldownTimer);
+      resendCooldownTimer = null;
+    }
+    var btn = $('resendOtpBtn');
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Resend Link';
+    }
+  }
+
+  function startResendCooldown(seconds) {
+    clearResendCooldown();
+    var btn = $('resendOtpBtn');
+    if (!btn) return;
+    var remaining = seconds || 30;
+    btn.disabled = true;
+    btn.textContent = 'Resend (' + remaining + 's)';
+    resendCooldownTimer = window.setInterval(function () {
+      remaining -= 1;
+      if (remaining <= 0) {
+        clearResendCooldown();
+      } else {
+        btn.textContent = 'Resend (' + remaining + 's)';
+      }
+    }, 1000);
+  }
+
+  function resetPendingVerification() {
+    pendingEmailVerification = null;
+    clearResendCooldown();
+    showAuthStep('login');
+  }
+
+  async function sendOfficialGmailConfirmation(email) {
+    var client = await DB.getClient({ persistSession: false });
+    if (!client) throw new Error('Supabase client is unavailable.');
+    var redirectTo = window.location.origin + window.location.pathname;
+    var otpRes = await client.auth.signInWithOtp({
+      email: email,
+      options: {
+        shouldCreateUser: false,
+        emailRedirectTo: redirectTo
+      }
+    });
+    if (otpRes.error) throw otpRes.error;
+  }
+
   async function verifyAdminUser(client, user) {
-    if (!user) return false;
+    if (!user || !isOfficialAdminEmail(user.email)) return false;
     var res = await client
       .from('admin_users')
       .select('user_id, email, full_name')
       .eq('user_id', user.id)
       .maybeSingle();
     if (res.error) throw res.error;
-    return Boolean(res.data);
+    return Boolean(res.data && isOfficialAdminEmail(res.data.email));
   }
 
   async function enterApp(user) {
     state.user = user;
+    pendingEmailVerification = null;
+    clearResendCooldown();
     authView.hidden = true;
     appView.hidden = false;
-    $('adminEmailDisplay').textContent = user.email || 'Admin';
+    $('adminEmailDisplay').textContent = user.email || OFFICIAL_ADMIN_EMAIL;
     $('adminAvatar').textContent = (user.email || 'IA').slice(0, 2).toUpperCase();
     await loadAllData();
   }
@@ -240,6 +513,7 @@
     appView.hidden = true;
     authView.hidden = false;
     if ($('loginPassword')) $('loginPassword').value = '';
+    resetPendingVerification();
     syncSetupVisibility(!DB.isConfigured());
   }
 
@@ -255,12 +529,81 @@
     }
   }
 
+  function stripAuthUrlParams() {
+    if (window.history && typeof window.history.replaceState === 'function') {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }
+
   async function bootstrapAuth() {
     clearStoredAuthTokens();
     if (!DB.isConfigured()) {
       enterAuth();
       return;
     }
+
+    var rawHash = String(window.location && window.location.hash ? window.location.hash : '').replace(/^#/, '');
+    var rawSearch = String(window.location && window.location.search ? window.location.search : '').replace(/^\?/, '');
+    var hashParams = new URLSearchParams(rawHash);
+    var searchParams = new URLSearchParams(rawSearch);
+
+    var urlError = hashParams.get('error_description') || searchParams.get('error_description') || hashParams.get('error') || searchParams.get('error');
+    if (urlError) {
+      stripAuthUrlParams();
+      enterAuth();
+      showAuthAlert('Gmail confirmation link expired or is invalid. Please sign in again.', 'error');
+      return;
+    }
+
+    var hasAccessToken = Boolean(hashParams.get('access_token'));
+    var authCode = searchParams.get('code');
+    var tokenHash = searchParams.get('token_hash');
+    var otpType = searchParams.get('type') || hashParams.get('type') || 'magiclink';
+
+    if (hasAccessToken || authCode || tokenHash) {
+      try {
+        showAuthAlert('Verifying Gmail confirmation...', 'info');
+        var callbackClient = await DB.getClient({ persistSession: false, detectSessionInUrl: true });
+        var confirmedSession = null;
+
+        if (tokenHash) {
+          var verifyRes = await callbackClient.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: otpType
+          });
+          if (verifyRes.error) throw verifyRes.error;
+          confirmedSession = verifyRes.data && verifyRes.data.session;
+        } else {
+          var sessRes = await callbackClient.auth.getSession();
+          if (sessRes.error) throw sessRes.error;
+          confirmedSession = sessRes.data && sessRes.data.session;
+        }
+
+        stripAuthUrlParams();
+
+        if (!confirmedSession || !confirmedSession.user) {
+          throw new Error('Could not complete Gmail confirmation. Please sign in again.');
+        }
+
+        var isAdmin = await verifyAdminUser(callbackClient, confirmedSession.user);
+        if (!isAdmin) {
+          await callbackClient.auth.signOut();
+          throw new Error('Access denied: only the official admin account (' + OFFICIAL_ADMIN_EMAIL + ') is authorized.');
+        }
+
+        state.client = callbackClient;
+        if (authBroadcast) authBroadcast.postMessage({ type: 'gmail-confirmed' });
+        await enterApp(confirmedSession.user);
+        showToast('Gmail confirmation verified! Signed in to Innovexa Admin Studio.', 'success');
+        return;
+      } catch (err) {
+        stripAuthUrlParams();
+        enterAuth();
+        showAuthAlert(err.message || 'Gmail confirmation failed. Please try signing in again.', 'error');
+        return;
+      }
+    }
+
     try {
       state.client = await DB.getClient({ persistSession: false });
       enterAuth();
@@ -283,32 +626,70 @@
       showAuthAlert('Please enter your admin email and password.', 'error');
       return;
     }
+    if (!isOfficialAdminEmail(email)) {
+      showAuthAlert('Access restricted to the official admin Gmail (' + OFFICIAL_ADMIN_EMAIL + ').', 'error');
+      return;
+    }
 
     var btn = $('loginSubmitBtn');
     btn.disabled = true;
-    btn.textContent = 'Signing in...';
+    btn.textContent = 'Verifying credentials...';
     showAuthAlert('', '');
 
     try {
-      state.client = await DB.getClient({ persistSession: false });
-      var res = await state.client.auth.signInWithPassword({ email: email, password: password });
+      var authClient = await DB.getClient({ persistSession: false });
+      var res = await authClient.auth.signInWithPassword({ email: email, password: password });
       if (res.error) throw res.error;
 
-      var isAdmin = await verifyAdminUser(state.client, res.data.user);
+      var isAdmin = await verifyAdminUser(authClient, res.data.user);
+      await authClient.auth.signOut();
       if (!isAdmin) {
-        await state.client.auth.signOut();
         throw new Error('Access denied: this user is not listed in public.admin_users.');
       }
 
-      await enterApp(res.data.user);
-      showToast('Signed in to Innovexa Admin Studio', 'success');
+      await sendOfficialGmailConfirmation(email);
+
+      pendingEmailVerification = { email: email, createdAt: Date.now() };
+      if ($('loginPassword')) $('loginPassword').value = '';
+      showAuthStep('otp');
+      startResendCooldown(60);
+      showAuthAlert('Password verified! Sign-in link sent to ' + email + '. Click "Sign in" inside Gmail to open the Admin Panel.', 'success');
     } catch (err) {
       showAuthAlert(err.message || 'Sign in failed.', 'error');
     } finally {
       btn.disabled = false;
-      btn.innerHTML = '<span>Sign In to Dashboard</span>';
+      btn.innerHTML = '<span>Continue to Gmail Verification</span>';
     }
   });
+
+  if ($('resendOtpBtn')) {
+    $('resendOtpBtn').addEventListener('click', async function () {
+      if (!pendingEmailVerification) {
+        resetPendingVerification();
+        return;
+      }
+      var btn = $('resendOtpBtn');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      try {
+        await sendOfficialGmailConfirmation(pendingEmailVerification.email);
+        pendingEmailVerification.createdAt = Date.now();
+        startResendCooldown(60);
+        showAuthAlert('A fresh confirmation link was sent to ' + pendingEmailVerification.email + '.', 'info');
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Resend Link';
+        showAuthAlert(err.message || 'Could not resend confirmation link right now.', 'error');
+      }
+    });
+  }
+
+  if ($('backToLoginBtn')) {
+    $('backToLoginBtn').addEventListener('click', function () {
+      resetPendingVerification();
+      showAuthAlert('', '');
+    });
+  }
 
   $('signOutBtn').addEventListener('click', function () {
     openConfirm(
@@ -1296,6 +1677,7 @@
   }
 
   function renderReviewsList() {
+    syncReviewToolbarCategoryFilter();
     var container = $('reviewsAdminList');
     var status = state.filters.reviewStatus;
     var ratingFilter = state.filters.reviewRating;
@@ -1330,6 +1712,9 @@
       var badgeClass = r.status === 'approved' ? 'badge-success' : r.status === 'rejected' ? 'badge-danger' : 'badge-pending';
       var stars = '★'.repeat(r.rating || 5) + '☆'.repeat(5 - (r.rating || 5));
 
+      var displayRole = String(r.reviewer_role || 'Client').replace(/\s*,\s*/g, ', ').trim();
+      var displayCompany = String(r.company || '').replace(/\s*,\s*/g, ', ').trim();
+
       return (
         '<article class="review-mod-card ' + (r.status === 'pending' ? 'is-pending' : '') + '">' +
           '<div class="review-mod-head">' +
@@ -1337,7 +1722,7 @@
               '<div class="reviewer-avatar">' + esc(initials) + '</div>' +
               '<div>' +
                 '<strong>' + esc(r.reviewer_name) + '</strong>' +
-                '<span>' + esc(r.reviewer_role || 'Client') + (r.company ? ' · ' + esc(r.company) : '') + '</span>' +
+                '<span>' + esc(displayRole) + (displayCompany ? ' · ' + esc(displayCompany) : '') + '</span>' +
               '</div>' +
             '</div>' +
             '<div class="review-badges">' +
@@ -1428,6 +1813,253 @@
   var MIN_RV_TEXT = 15;
   var MAX_RV_TEXT = 220;
 
+  var BASE_REVIEW_SERVICES = [
+    'Student Review',
+    'Product & Web',
+    'App Development',
+    'Web Development',
+    'UI/UX Design',
+    'AI & Automation',
+    'Shopify / E-commerce'
+  ];
+
+  var REVIEW_ROLE_PRESETS = [
+    { title: 'Course Student', group: 'Student' },
+    { title: 'Web Development Student', group: 'Student' },
+    { title: 'App Development Student', group: 'Student' },
+    { title: 'AI & Automation Student', group: 'Student' },
+    { title: 'UI/UX Design Student', group: 'Student' },
+    { title: 'E-Commerce & Shopify Student', group: 'Student' },
+    { title: 'Digital Marketing Student', group: 'Student' },
+    { title: 'Alumni / Graduate', group: 'Student' },
+    { title: 'Founder & CEO', group: 'Client' },
+    { title: 'Co-Founder', group: 'Client' },
+    { title: 'Product Lead', group: 'Client' },
+    { title: 'Project Manager', group: 'Client' },
+    { title: 'Operations Director', group: 'Client' },
+    { title: 'CTO / Tech Lead', group: 'Client' },
+    { title: 'Marketing Manager', group: 'Client' },
+    { title: 'Business Owner', group: 'Client' },
+    { title: 'Verified Client', group: 'Client' }
+  ];
+
+  var activeRvRoleTab = 'All';
+  var rvServiceManualOverride = false;
+
+  function getAllReviewServices() {
+    var seen = {};
+    var list = [];
+    BASE_REVIEW_SERVICES.forEach(function (svc) {
+      seen[svc.toLowerCase()] = true;
+      list.push(svc);
+    });
+    state.reviews.forEach(function (r) {
+      var svc = String(r.service_type || '').trim();
+      if (svc && !seen[svc.toLowerCase()]) {
+        seen[svc.toLowerCase()] = true;
+        list.push(svc);
+      }
+    });
+    return list;
+  }
+
+  function getAllReviewRoleEntries() {
+    var seen = {};
+    var list = [];
+    REVIEW_ROLE_PRESETS.forEach(function (item) {
+      seen[item.title.toLowerCase()] = true;
+      list.push({ title: item.title, group: item.group });
+    });
+    state.reviews.forEach(function (r) {
+      var title = String(r.reviewer_role || '').trim();
+      if (title && !seen[title.toLowerCase()]) {
+        seen[title.toLowerCase()] = true;
+        var grp = String(r.service_type || '').trim() === 'Student Review' ? 'Student' : 'Client';
+        list.push({ title: title, group: grp, isCustomSaved: true });
+      }
+    });
+    return list;
+  }
+
+  function syncReviewToolbarCategoryFilter() {
+    var sel = $('reviewCategoryFilter');
+    if (!sel) return;
+    var current = state.filters.reviewCategory || 'all';
+    var services = getAllReviewServices().filter(function (s) { return s !== 'Student Review'; });
+    sel.innerHTML =
+      '<option value="all">All Categories</option>' +
+      '<option value="Student Review">Student Reviews</option>' +
+      '<option value="client-only">Client Reviews Only</option>' +
+      services.map(function (s) {
+        return '<option value="' + esc(s) + '">' + esc(s) + '</option>';
+      }).join('');
+    var validValues = ['all', 'Student Review', 'client-only'].concat(services);
+    sel.value = validValues.indexOf(current) !== -1 ? current : 'all';
+  }
+
+  function syncReviewRoleTabs() {
+    var tabs = $('rvRoleTabs');
+    if (!tabs) return;
+    var tabNames = ['All', 'Student', 'Client'];
+    tabs.innerHTML = tabNames.map(function (name) {
+      var active = activeRvRoleTab === name;
+      return '<button type="button" class="pro-select-tab' + (active ? ' is-active' : '') + '" data-rv-role-tab="' + esc(name) + '">' + esc(name) + '</button>';
+    }).join('');
+  }
+
+  function renderReviewRoleOptions() {
+    var container = $('rvRoleOptions');
+    var currentVal = $('rvRole') ? $('rvRole').value.trim() : '';
+    var isCustom = typeof rvRoleSelect !== 'undefined' && rvRoleSelect.isCustom();
+    if (!container) return;
+
+    var allEntries = getAllReviewRoleEntries();
+    var groups = { Student: [], Client: [] };
+    allEntries.forEach(function (opt) {
+      if (activeRvRoleTab !== 'All' && opt.group !== activeRvRoleTab) return;
+      if (!groups[opt.group]) groups[opt.group] = [];
+      groups[opt.group].push(opt.title);
+    });
+
+    var listHtml = ['Student', 'Client'].map(function (groupName) {
+      var itemsList = groups[groupName] || [];
+      if (!itemsList.length) return '';
+      var labelText = groupName === 'Student' ? 'Student (Main)' : 'Client & Business';
+      var header = activeRvRoleTab === 'All'
+        ? '<div class="pro-select-group-label">' + esc(labelText) + '</div>'
+        : '';
+      var items = itemsList.map(function (roleName) {
+        var selected = !isCustom && Boolean(currentVal) && roleName === currentVal;
+        return (
+          '<button type="button" class="pro-select-option' + (selected ? ' is-selected' : '') + '" role="option" aria-selected="' + (selected ? 'true' : 'false') + '" data-rv-role-value="' + esc(roleName) + '">' +
+            '<span>' + esc(roleName) + '</span>' +
+            (selected ? '<span class="pro-select-check">✓</span>' : '') +
+          '</button>'
+        );
+      }).join('');
+      return header + items;
+    }).join('');
+
+    if (!listHtml) {
+      listHtml = '<div class="pro-select-empty">No preset roles here — choose Other below.</div>';
+    }
+
+    var otherOption =
+      '<div class="pro-select-other-divider"></div>' +
+      '<button type="button" class="pro-select-option pro-select-option--other" role="option" data-rv-role-other="1">' +
+        '<span>Other</span>' +
+        '<span class="pro-select-check">+</span>' +
+      '</button>';
+
+    container.innerHTML = listHtml + otherOption;
+    container.scrollTop = 0;
+  }
+
+  function renderReviewServiceOptions() {
+    var container = $('rvServiceOptions');
+    var currentVal = $('rvService') ? $('rvService').value.trim() : '';
+    var isCustom = typeof rvServiceSelect !== 'undefined' && rvServiceSelect.isCustom();
+    if (!container) return;
+
+    var allServices = getAllReviewServices();
+    var listHtml = allServices.map(function (svcName) {
+      var selected = !isCustom && Boolean(currentVal) && svcName === currentVal;
+      var displayName = svcName === 'Student Review' ? 'Student Review (Courses)' : svcName;
+      return (
+        '<button type="button" class="pro-select-option' + (selected ? ' is-selected' : '') + '" role="option" aria-selected="' + (selected ? 'true' : 'false') + '" data-rv-service-value="' + esc(svcName) + '">' +
+          '<span>' + esc(displayName) + '</span>' +
+          (selected ? '<span class="pro-select-check">✓</span>' : '') +
+        '</button>'
+      );
+    }).join('');
+
+    var otherOption =
+      '<div class="pro-select-other-divider"></div>' +
+      '<button type="button" class="pro-select-option pro-select-option--other" role="option" data-rv-service-other="1">' +
+        '<span>Other</span>' +
+        '<span class="pro-select-check">+</span>' +
+      '</button>';
+
+    container.innerHTML = listHtml + otherOption;
+    container.scrollTop = 0;
+  }
+
+  function syncAdminReviewPlaceholders() {
+    var svcEl = $('rvService');
+    var compEl = $('rvCompany');
+    if (!svcEl || !compEl) return;
+    var isStudent = svcEl.value.trim().toLowerCase() === 'student review';
+    compEl.placeholder = isStudent ? 'Batch (e.g. Batch 2026)' : 'Optional';
+  }
+
+  var rvRoleSelect = createProSelect({
+    dropdownId: 'rvRoleDropdown',
+    inputId: 'rvRole',
+    toggleId: 'rvRoleToggle',
+    menuId: 'rvRoleMenu',
+    optionsId: 'rvRoleOptions',
+    valueAttr: 'data-rv-role-value',
+    otherAttr: 'data-rv-role-other',
+    selectPlaceholder: 'Select role...',
+    customPlaceholder: 'Type custom role...',
+    onBeforeOpen: syncReviewRoleTabs,
+    renderOptions: renderReviewRoleOptions,
+    onSelectOption: function (val) {
+      rvRoleSelect.setMode('select', val);
+      renderReviewRoleOptions();
+      if (!rvServiceManualOverride && !rvServiceSelect.isCustom()) {
+        var match = getAllReviewRoleEntries().find(function (opt) { return opt.title === val; });
+        if (match && match.group === 'Student') {
+          rvServiceSelect.setMode('select', 'Student Review');
+          renderReviewServiceOptions();
+          syncAdminReviewPlaceholders();
+        } else if (match && match.group === 'Client' && $('rvService') && $('rvService').value === 'Student Review') {
+          rvServiceSelect.setMode('select', '');
+          renderReviewServiceOptions();
+          syncAdminReviewPlaceholders();
+        }
+      }
+    }
+  });
+
+  var rvServiceSelect = createProSelect({
+    dropdownId: 'rvServiceDropdown',
+    inputId: 'rvService',
+    toggleId: 'rvServiceToggle',
+    menuId: 'rvServiceMenu',
+    optionsId: 'rvServiceOptions',
+    valueAttr: 'data-rv-service-value',
+    otherAttr: 'data-rv-service-other',
+    selectPlaceholder: 'Select category...',
+    customPlaceholder: 'Type custom category...',
+    renderOptions: renderReviewServiceOptions,
+    onSelectOption: function (val) {
+      rvServiceManualOverride = true;
+      rvServiceSelect.setMode('select', val);
+      renderReviewServiceOptions();
+      syncAdminReviewPlaceholders();
+    },
+    onSelectOther: function () {
+      rvServiceManualOverride = true;
+      syncAdminReviewPlaceholders();
+    },
+    onInput: function () {
+      rvServiceManualOverride = true;
+      syncAdminReviewPlaceholders();
+    }
+  });
+
+  if ($('rvRoleTabs')) {
+    $('rvRoleTabs').addEventListener('click', function (e) {
+      var tabBtn = e.target.closest('[data-rv-role-tab]');
+      if (!tabBtn) return;
+      e.stopPropagation();
+      activeRvRoleTab = tabBtn.getAttribute('data-rv-role-tab') || 'All';
+      syncReviewRoleTabs();
+      renderReviewRoleOptions();
+    });
+  }
+
   function updateReviewTextCounter() {
     var counter = $('rvTextCount');
     var input = $('rvText');
@@ -1442,21 +2074,40 @@
     }
   }
 
-  function syncAdminReviewPlaceholders() {
-    var isStudent = $('rvService').value === 'Student Review';
-    $('rvRole').placeholder = isStudent ? 'Course / Program (e.g. Web Dev)' : 'Founder / Product Lead';
-    $('rvCompany').placeholder = isStudent ? 'Batch (e.g. Batch 2026)' : 'Optional';
-  }
-
-  $('rvService').addEventListener('change', syncAdminReviewPlaceholders);
-
   function openReviewModal(rv) {
     $('reviewModalTitle').textContent = rv ? 'Edit / Moderate Review' : 'Add Verified Review';
     $('rvId').value = rv ? rv.id : '';
     $('rvName').value = rv ? rv.reviewer_name : '';
-    $('rvRole').value = rv ? (rv.reviewer_role || '') : '';
+
+    activeRvRoleTab = 'All';
+    syncReviewRoleTabs();
+    if (rv) {
+      var initialRole = String(rv.reviewer_role || '').trim();
+      var initialService = String(rv.service_type || '').trim();
+      var presetRole = REVIEW_ROLE_PRESETS.find(function (p) { return p.title === initialRole; });
+      var isPresetService = Boolean(initialService) && BASE_REVIEW_SERVICES.indexOf(initialService) !== -1;
+
+      if (!initialRole || presetRole) {
+        rvRoleSelect.setMode('select', initialRole);
+      } else {
+        rvRoleSelect.setMode('other', initialRole, { focus: false });
+      }
+
+      if (!initialService || isPresetService) {
+        rvServiceSelect.setMode('select', initialService);
+      } else {
+        rvServiceSelect.setMode('other', initialService, { focus: false });
+      }
+
+      rvServiceManualOverride = Boolean(initialService) && !(presetRole && presetRole.group === 'Student' && initialService === 'Student Review');
+    } else {
+      rvRoleSelect.setMode('select', '');
+      rvServiceSelect.setMode('select', '');
+      rvServiceManualOverride = false;
+    }
+    closeAllProSelects();
+
     $('rvCompany').value = rv ? (rv.company || '') : '';
-    $('rvService').value = rv ? (rv.service_type || 'Product & Web') : 'Product & Web';
     $('rvRating').value = rv ? String(rv.rating || 5) : '5';
     $('rvText').value = rv ? rv.review_text : '';
     $('rvStatus').value = rv ? rv.status : 'approved';
@@ -1500,9 +2151,24 @@
     e.preventDefault();
     var id = $('rvId').value.trim();
     var reviewerName = $('rvName').value.trim();
+    var rawRole = $('rvRole').value.trim();
+    var selectedService = $('rvService').value.trim();
     var reviewText = $('rvText').value.trim();
     if (reviewerName.length < 2 || reviewerName.length > MAX_RV_NAME) {
       showToast('Client name must be between 2 and ' + MAX_RV_NAME + ' characters.', 'error');
+      return;
+    }
+    if (rvRoleSelect.isCustom() && (!rawRole || rawRole.length > 40)) {
+      rvRoleSelect.setInvalid(true);
+      rvRoleSelect.focus();
+      showToast('Please enter a custom role (max 40 chars) or select one from the list.', 'error');
+      return;
+    }
+    if (!selectedService || selectedService.length > 36) {
+      rvServiceSelect.setInvalid(true);
+      if (!rvServiceSelect.isCustom()) rvServiceSelect.open();
+      rvServiceSelect.focus();
+      showToast('Please select or write a valid category / service (max 36 chars).', 'error');
       return;
     }
     if (reviewText.length < MIN_RV_TEXT || reviewText.length > MAX_RV_TEXT) {
@@ -1510,11 +2176,10 @@
       return;
     }
     var status = $('rvStatus').value;
-    var selectedService = $('rvService').value;
     var defaultRole = selectedService === 'Student Review' ? 'Course Student' : 'Client';
     var payload = {
       reviewer_name: reviewerName,
-      reviewer_role: $('rvRole').value.trim() || defaultRole,
+      reviewer_role: rawRole || defaultRole,
       company: $('rvCompany').value.trim() || null,
       service_type: selectedService,
       rating: parseInt($('rvRating').value, 10) || 5,
@@ -1594,8 +2259,6 @@
 
   var BASE_DEPARTMENTS = ['Web & App', 'E-Commerce', 'Digital Marketing', 'AI, Cloud & Design', 'Leadership'];
   var activeRoleTab = 'All';
-  var roleSearchActive = false;
-  var deptSearchActive = false;
 
   function getAllDepartments() {
     var seen = {};
@@ -1664,51 +2327,18 @@
       }).join('');
   }
 
-  function closeRoleDropdown() {
-    var dd = $('tmRoleDropdown');
-    var menu = $('tmRoleMenu');
-    var trigger = $('tmRoleTrigger');
-    if (dd) dd.classList.remove('is-open');
-    if (menu) menu.hidden = true;
-    if (trigger) trigger.setAttribute('aria-expanded', 'false');
-    roleSearchActive = false;
-  }
-
-  function closeDeptDropdown() {
-    var dd = $('tmDeptDropdown');
-    var menu = $('tmDeptMenu');
-    var trigger = $('tmDeptTrigger');
-    if (dd) dd.classList.remove('is-open');
-    if (menu) menu.hidden = true;
-    if (trigger) trigger.setAttribute('aria-expanded', 'false');
-    deptSearchActive = false;
-  }
+  var deptManualOverride = false;
 
   function renderRoleDropdownOptions() {
     var container = $('tmRoleOptions');
-    var inputEl = $('tmRole');
-    var currentVal = inputEl ? inputEl.value.trim() : '';
-    var query = roleSearchActive ? currentVal.toLowerCase() : '';
+    var currentVal = $('tmRole') ? $('tmRole').value.trim() : '';
+    var isCustom = typeof roleSelect !== 'undefined' && roleSelect.isCustom();
     if (!container) return;
 
     var allEntries = getAllRoleEntries();
-    var hasExactMatch = currentVal && allEntries.some(function (opt) {
-      return opt.title.toLowerCase() === currentVal.toLowerCase();
-    });
-
-    var customBanner = '';
-    if (roleSearchActive && currentVal && !hasExactMatch) {
-      customBanner =
-        '<button type="button" class="pro-select-custom-btn" data-use-custom-role="' + esc(currentVal) + '">' +
-          '<span>+ Use custom role: “' + esc(currentVal) + '”</span>' +
-          '<small>Custom</small>' +
-        '</button>';
-    }
-
     var groups = {};
     allEntries.forEach(function (opt) {
       if (activeRoleTab !== 'All' && opt.department !== activeRoleTab) return;
-      if (query && opt.title.toLowerCase().indexOf(query) === -1 && opt.department.toLowerCase().indexOf(query) === -1) return;
       if (!groups[opt.department]) groups[opt.department] = [];
       groups[opt.department].push(opt.title);
     });
@@ -1718,7 +2348,7 @@
         ? '<div class="pro-select-group-label">' + esc(deptName) + '</div>'
         : '';
       var items = groups[deptName].map(function (roleName) {
-        var selected = roleName === currentVal;
+        var selected = !isCustom && Boolean(currentVal) && roleName === currentVal;
         return (
           '<button type="button" class="pro-select-option' + (selected ? ' is-selected' : '') + '" role="option" aria-selected="' + (selected ? 'true' : 'false') + '" data-role-value="' + esc(roleName) + '">' +
             '<span>' + esc(roleName) + '</span>' +
@@ -1729,40 +2359,30 @@
       return header + items;
     }).join('');
 
-    if (!listHtml && !customBanner) {
-      listHtml = '<div style="padding:10px;font-size:0.8rem;color:var(--text-dim);text-align:center;">Type any role name above to add it as custom.</div>';
+    if (!listHtml) {
+      listHtml = '<div class="pro-select-empty">No preset roles in this category — choose Other below.</div>';
     }
 
-    container.innerHTML = customBanner + listHtml;
+    var otherOption =
+      '<div class="pro-select-other-divider"></div>' +
+      '<button type="button" class="pro-select-option pro-select-option--other" role="option" data-role-other="1">' +
+        '<span>Other</span>' +
+        '<span class="pro-select-check">+</span>' +
+      '</button>';
+
+    container.innerHTML = listHtml + otherOption;
+    container.scrollTop = 0;
   }
 
   function renderDeptDropdownOptions() {
     var container = $('tmDeptOptions');
-    var inputEl = $('tmDepartment');
-    var currentVal = inputEl ? inputEl.value.trim() : '';
-    var query = deptSearchActive ? currentVal.toLowerCase() : '';
+    var currentVal = $('tmDepartment') ? $('tmDepartment').value.trim() : '';
+    var isCustom = typeof deptSelect !== 'undefined' && deptSelect.isCustom();
     if (!container) return;
 
     var allDepts = getAllDepartments();
-    var hasExactMatch = currentVal && allDepts.some(function (d) {
-      return d.toLowerCase() === currentVal.toLowerCase();
-    });
-
-    var customBanner = '';
-    if (deptSearchActive && currentVal && !hasExactMatch) {
-      customBanner =
-        '<button type="button" class="pro-select-custom-btn" data-use-custom-dept="' + esc(currentVal) + '">' +
-          '<span>+ Add custom category: “' + esc(currentVal) + '”</span>' +
-          '<small>Custom</small>' +
-        '</button>';
-    }
-
-    var filtered = allDepts.filter(function (d) {
-      return !query || d.toLowerCase().indexOf(query) !== -1;
-    });
-
-    var listHtml = filtered.map(function (deptName) {
-      var selected = deptName === currentVal;
+    var listHtml = allDepts.map(function (deptName) {
+      var selected = !isCustom && Boolean(currentVal) && deptName === currentVal;
       return (
         '<button type="button" class="pro-select-option' + (selected ? ' is-selected' : '') + '" role="option" aria-selected="' + (selected ? 'true' : 'false') + '" data-dept-value="' + esc(deptName) + '">' +
           '<span>' + esc(deptName) + '</span>' +
@@ -1771,213 +2391,99 @@
       );
     }).join('');
 
-    container.innerHTML = customBanner + listHtml;
+    var otherOption =
+      '<div class="pro-select-other-divider"></div>' +
+      '<button type="button" class="pro-select-option pro-select-option--other" role="option" data-dept-other="1">' +
+        '<span>Other</span>' +
+        '<span class="pro-select-check">+</span>' +
+      '</button>';
+
+    container.innerHTML = listHtml + otherOption;
+    container.scrollTop = 0;
+  }
+
+  var roleSelect = createProSelect({
+    dropdownId: 'tmRoleDropdown',
+    inputId: 'tmRole',
+    toggleId: 'tmRoleToggle',
+    menuId: 'tmRoleMenu',
+    optionsId: 'tmRoleOptions',
+    valueAttr: 'data-role-value',
+    otherAttr: 'data-role-other',
+    selectPlaceholder: 'Select role...',
+    customPlaceholder: 'Type custom role...',
+    onBeforeOpen: syncRoleCategoryTabs,
+    renderOptions: renderRoleDropdownOptions,
+    onSelectOption: function (val) {
+      setSelectedTeamRole(val, !deptManualOverride && !deptSelect.isCustom());
+      updateTeamPreview();
+    },
+    onSelectOther: function () {
+      updateTeamPreview();
+    },
+    onInput: function () {
+      updateTeamPreview();
+    }
+  });
+
+  var deptSelect = createProSelect({
+    dropdownId: 'tmDeptDropdown',
+    inputId: 'tmDepartment',
+    toggleId: 'tmDeptToggle',
+    menuId: 'tmDeptMenu',
+    optionsId: 'tmDeptOptions',
+    valueAttr: 'data-dept-value',
+    otherAttr: 'data-dept-other',
+    selectPlaceholder: 'Select category...',
+    customPlaceholder: 'Type custom category...',
+    renderOptions: renderDeptDropdownOptions,
+    onSelectOption: function (val) {
+      deptManualOverride = true;
+      deptSelect.setMode('select', val);
+      renderDeptDropdownOptions();
+      updateTeamPreview();
+    },
+    onSelectOther: function () {
+      deptManualOverride = true;
+      updateTeamPreview();
+    },
+    onInput: function () {
+      deptManualOverride = true;
+      updateTeamPreview();
+    }
+  });
+
+  function closeRoleDropdown() {
+    roleSelect.close(false);
+  }
+
+  function closeDeptDropdown() {
+    deptSelect.close(false);
   }
 
   function setSelectedTeamRole(roleValue, syncDepartment) {
-    var nextRole = String(roleValue || '').trim() || 'Web & App Development Lead';
-    if ($('tmRole')) $('tmRole').value = nextRole;
-    if (syncDepartment) {
+    var nextRole = String(roleValue || '').trim();
+    roleSelect.setMode('select', nextRole);
+    if (syncDepartment && nextRole) {
       var match = getAllRoleEntries().find(function (opt) { return opt.title === nextRole; });
-      if (match && match.department && $('tmDepartment')) {
-        $('tmDepartment').value = match.department;
+      if (match && match.department) {
+        deptSelect.setMode('select', match.department);
+        renderDeptDropdownOptions();
       }
     }
     renderRoleDropdownOptions();
   }
 
-  function openRoleDropdown() {
-    closeDeptDropdown();
-    var dd = $('tmRoleDropdown');
-    var menu = $('tmRoleMenu');
-    var trigger = $('tmRoleTrigger');
-    if (!dd || !menu || !trigger) return;
-    syncRoleCategoryTabs();
-    renderRoleDropdownOptions();
-    dd.classList.add('is-open');
-    menu.hidden = false;
-    trigger.setAttribute('aria-expanded', 'true');
+  if ($('tmRoleTabs')) {
+    $('tmRoleTabs').addEventListener('click', function (e) {
+      var tabBtn = e.target.closest('[data-role-tab]');
+      if (!tabBtn) return;
+      e.stopPropagation();
+      activeRoleTab = tabBtn.getAttribute('data-role-tab') || 'All';
+      syncRoleCategoryTabs();
+      renderRoleDropdownOptions();
+    });
   }
-
-  function openDeptDropdown() {
-    closeRoleDropdown();
-    var dd = $('tmDeptDropdown');
-    var menu = $('tmDeptMenu');
-    var trigger = $('tmDeptTrigger');
-    if (!dd || !menu || !trigger) return;
-    renderDeptDropdownOptions();
-    dd.classList.add('is-open');
-    menu.hidden = false;
-    trigger.setAttribute('aria-expanded', 'true');
-  }
-
-  (function initCustomRoleDropdown() {
-    var dd = $('tmRoleDropdown');
-    var inputEl = $('tmRole');
-    var trigger = $('tmRoleTrigger');
-    var menu = $('tmRoleMenu');
-    var tabs = $('tmRoleTabs');
-    var options = $('tmRoleOptions');
-    if (!dd || !inputEl || !trigger || !menu) return;
-
-    trigger.addEventListener('click', function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (dd.classList.contains('is-open')) {
-        closeRoleDropdown();
-      } else {
-        roleSearchActive = false;
-        openRoleDropdown();
-      }
-    });
-
-    inputEl.addEventListener('click', function (e) {
-      e.stopPropagation();
-      if (!dd.classList.contains('is-open')) {
-        roleSearchActive = false;
-        openRoleDropdown();
-      }
-    });
-
-    inputEl.addEventListener('input', function () {
-      roleSearchActive = true;
-      if (!dd.classList.contains('is-open')) openRoleDropdown();
-      else renderRoleDropdownOptions();
-      updateTeamPreview();
-    });
-
-    inputEl.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' && dd.classList.contains('is-open')) {
-        e.preventDefault();
-        closeRoleDropdown();
-      }
-    });
-
-    menu.addEventListener('click', function (e) {
-      e.stopPropagation();
-    });
-
-    if (tabs) {
-      tabs.addEventListener('click', function (e) {
-        var tabBtn = e.target.closest('[data-role-tab]');
-        if (!tabBtn) return;
-        e.stopPropagation();
-        activeRoleTab = tabBtn.getAttribute('data-role-tab') || 'All';
-        syncRoleCategoryTabs();
-        renderRoleDropdownOptions();
-      });
-    }
-
-    if (options) {
-      options.addEventListener('click', function (e) {
-        var customBtn = e.target.closest('[data-use-custom-role]');
-        if (customBtn) {
-          e.stopPropagation();
-          inputEl.value = customBtn.getAttribute('data-use-custom-role') || inputEl.value;
-          updateTeamPreview();
-          closeRoleDropdown();
-          return;
-        }
-        var optBtn = e.target.closest('[data-role-value]');
-        if (!optBtn) return;
-        e.stopPropagation();
-        var val = optBtn.getAttribute('data-role-value');
-        setSelectedTeamRole(val, true);
-        updateTeamPreview();
-        closeRoleDropdown();
-      });
-    }
-
-    document.addEventListener('click', function (e) {
-      if (dd.classList.contains('is-open') && !dd.contains(e.target)) {
-        closeRoleDropdown();
-      }
-    });
-  })();
-
-  (function initCustomDeptDropdown() {
-    var dd = $('tmDeptDropdown');
-    var inputEl = $('tmDepartment');
-    var trigger = $('tmDeptTrigger');
-    var menu = $('tmDeptMenu');
-    var options = $('tmDeptOptions');
-    if (!dd || !inputEl || !trigger || !menu) return;
-
-    trigger.addEventListener('click', function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (dd.classList.contains('is-open')) {
-        closeDeptDropdown();
-      } else {
-        deptSearchActive = false;
-        openDeptDropdown();
-      }
-    });
-
-    inputEl.addEventListener('click', function (e) {
-      e.stopPropagation();
-      if (!dd.classList.contains('is-open')) {
-        deptSearchActive = false;
-        openDeptDropdown();
-      }
-    });
-
-    inputEl.addEventListener('input', function () {
-      deptSearchActive = true;
-      if (!dd.classList.contains('is-open')) openDeptDropdown();
-      else renderDeptDropdownOptions();
-      updateTeamPreview();
-    });
-
-    inputEl.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' && dd.classList.contains('is-open')) {
-        e.preventDefault();
-        closeDeptDropdown();
-      }
-    });
-
-    menu.addEventListener('click', function (e) {
-      e.stopPropagation();
-    });
-
-    if (options) {
-      options.addEventListener('click', function (e) {
-        var customBtn = e.target.closest('[data-use-custom-dept]');
-        if (customBtn) {
-          e.stopPropagation();
-          inputEl.value = customBtn.getAttribute('data-use-custom-dept') || inputEl.value;
-          updateTeamPreview();
-          closeDeptDropdown();
-          return;
-        }
-        var optBtn = e.target.closest('[data-dept-value]');
-        if (!optBtn) return;
-        e.stopPropagation();
-        inputEl.value = optBtn.getAttribute('data-dept-value') || 'Web & App';
-        updateTeamPreview();
-        closeDeptDropdown();
-      });
-    }
-
-    document.addEventListener('click', function (e) {
-      if (dd.classList.contains('is-open') && !dd.contains(e.target)) {
-        closeDeptDropdown();
-      }
-    });
-  })();
-
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
-      if ($('tmRoleDropdown') && $('tmRoleDropdown').classList.contains('is-open')) {
-        e.stopPropagation();
-        closeRoleDropdown();
-      }
-      if ($('tmDeptDropdown') && $('tmDeptDropdown').classList.contains('is-open')) {
-        e.stopPropagation();
-        closeDeptDropdown();
-      }
-    }
-  });
 
   function updateTeamBioCounter() {
     var counter = $('tmBioCount');
@@ -2067,10 +2573,14 @@
 
     if (!previewEl) return;
     var emailVal = $('tmEmail').value.trim() || buildProfessionalEmailFromName(nameVal || 'Danish Ali');
+    var roleVal = $('tmRole').value.trim();
+    var deptVal = $('tmDepartment').value.trim();
+    var rolePreview = roleVal || (roleSelect.isCustom() ? 'Custom Role' : 'Role / Specialization');
+    var deptPreview = deptVal || (deptSelect.isCustom() ? 'Custom Category' : 'Practice Category');
     previewEl.innerHTML = renderTeamCardMarkup({
       full_name: nameVal || 'Danish Ali',
-      role_title: $('tmRole').value || 'Web & App Development Lead',
-      department: $('tmDepartment').value || 'Web & App',
+      role_title: rolePreview,
+      department: deptPreview,
       email: emailVal,
       contact_number: $('tmContact').value.trim() || '+92 300 1234567',
       image_url: imgRaw,
@@ -2224,10 +2734,30 @@
 
     activeRoleTab = 'All';
     syncRoleCategoryTabs();
-    var initialRole = member ? (member.role_title || 'Web & App Development Lead') : 'Web & App Development Lead';
-    setSelectedTeamRole(initialRole, false);
-    if ($('tmDepartment')) {
-      $('tmDepartment').value = member ? (member.department || TEAM_ROLE_DEPT_MAP[initialRole] || 'Web & App') : (TEAM_ROLE_DEPT_MAP[initialRole] || 'Web & App');
+    if (member) {
+      var initialRole = String(member.role_title || '').trim();
+      var initialDept = String(member.department || '').trim();
+      var isPresetRole = Boolean(initialRole) && Object.prototype.hasOwnProperty.call(TEAM_ROLE_DEPT_MAP, initialRole);
+      var isPresetDept = Boolean(initialDept) && BASE_DEPARTMENTS.indexOf(initialDept) !== -1;
+
+      if (!initialRole || isPresetRole) {
+        roleSelect.setMode('select', initialRole);
+      } else {
+        roleSelect.setMode('other', initialRole, { focus: false });
+      }
+
+      if (!initialDept || isPresetDept) {
+        deptSelect.setMode('select', initialDept);
+      } else {
+        deptSelect.setMode('other', initialDept, { focus: false });
+      }
+
+      var expectedDept = isPresetRole ? TEAM_ROLE_DEPT_MAP[initialRole] : '';
+      deptManualOverride = Boolean(initialDept) && (!expectedDept || initialDept !== expectedDept || !isPresetDept);
+    } else {
+      roleSelect.setMode('select', '');
+      deptSelect.setMode('select', '');
+      deptManualOverride = false;
     }
     closeRoleDropdown();
     closeDeptDropdown();
@@ -2347,11 +2877,17 @@
         return;
       }
       if (!roleTitle || roleTitle.length > 55) {
-        showToast('Please enter or select a valid role (max 55 chars).', 'error');
+        roleSelect.setInvalid(true);
+        if (!roleSelect.isCustom()) roleSelect.open();
+        roleSelect.focus();
+        showToast('Please select or write a valid role (max 55 chars).', 'error');
         return;
       }
       if (!department || department.length > 36) {
-        showToast('Please enter or select a practice category (max 36 chars).', 'error');
+        deptSelect.setInvalid(true);
+        if (!deptSelect.isCustom()) deptSelect.open();
+        deptSelect.focus();
+        showToast('Please select or write a practice category (max 36 chars).', 'error');
         return;
       }
       if (rawEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(rawEmail)) {

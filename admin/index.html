@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
-
+ 
   <!-- ================= AUTH / SETUP GATE ================= -->
   <section id="authView" class="auth-screen">
     <div class="auth-grid-bg" aria-hidden="true"></div>
@@ -36,7 +36,7 @@
         <form id="loginForm" novalidate>
           <div class="field">
             <label for="loginEmail">Admin Email</label>
-            <input id="loginEmail" class="input" type="email" autocomplete="email" placeholder="admin@innovexa.com" required>
+            <input id="loginEmail" class="input" type="email" autocomplete="email" placeholder="innovexa.technologies01@gmail.com" required>
           </div>
 
           <div class="field">
@@ -49,10 +49,37 @@
             </div>
           </div>
 
+          <p class="auth-security-note">
+            Two-step security: after email &amp; password, a confirmation link is sent to your official Gmail before access is granted.
+          </p>
+
           <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="width:100%;margin-top:6px;">
-            <span>Sign In to Dashboard</span>
+            <span>Continue to Gmail Verification</span>
           </button>
         </form>
+
+        <div id="otpVerifyWrap" class="auth-otp-panel" hidden>
+          <div class="auth-otp-badge" id="otpStatusBadge">
+            <span class="auth-wait-dot" aria-hidden="true"></span>
+            <span id="otpStatusText">Waiting for Gmail Confirmation</span>
+          </div>
+          <p class="auth-otp-note">
+            A one-time sign-in link has been sent to <strong id="otpTargetEmail">innovexa.technologies01@gmail.com</strong>.
+          </p>
+          <ol class="auth-wait-steps">
+            <li>Open your official Gmail inbox (<strong id="otpStepEmail">innovexa.technologies01@gmail.com</strong>).</li>
+            <li>Open the email titled <strong>Your sign-in link</strong> and click <strong>Sign in</strong>.</li>
+            <li>Your Innovexa Admin Studio dashboard will open immediately after confirmation.</li>
+          </ol>
+          <a href="https://mail.google.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width:100%;">
+            <span>Open Gmail Inbox</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
+          <div class="auth-otp-actions">
+            <button type="button" id="resendOtpBtn" class="btn btn-secondary btn-sm">Resend Link</button>
+            <button type="button" id="backToLoginBtn" class="btn btn-ghost btn-sm">← Back to Sign In</button>
+          </div>
+        </div>
 
         <div class="auth-footer-links">
           <a href="/">← Back to Website</a>
@@ -162,7 +189,7 @@
         <div class="admin-user-pill">
           <div id="adminAvatar" class="admin-avatar">IA</div>
           <div class="admin-user-meta">
-            <strong id="adminEmailDisplay">admin@innovexa.com</strong>
+            <strong id="adminEmailDisplay">innovexa.technologies01@gmail.com</strong>
             <span>Verified Admin</span>
           </div>
         </div>
@@ -705,8 +732,35 @@
           </div>
           <div class="form-grid-2">
             <div class="field">
-              <label for="rvRole">Role / Title</label>
-              <input id="rvRole" class="input" type="text" maxlength="40" placeholder="Founder / Product Lead">
+              <span class="field-title">Role / Title</span>
+              <div class="pro-select" id="rvRoleDropdown">
+                <div class="pro-select-control">
+                  <input
+                    id="rvRole"
+                    class="pro-select-input"
+                    type="text"
+                    maxlength="40"
+                    value=""
+                    placeholder="Select role..."
+                    autocomplete="off"
+                    readonly
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-controls="rvRoleMenu"
+                  >
+                  <button type="button" id="rvRoleToggle" class="pro-select-toggle" aria-label="Toggle reviewer role options" tabindex="-1">
+                    <svg class="pro-select-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="4 6 8 10 12 6"></polyline>
+                    </svg>
+                  </button>
+                </div>
+                <div id="rvRoleMenu" class="pro-select-menu" role="listbox" aria-label="Select reviewer role" hidden>
+                  <div class="pro-select-tabs" id="rvRoleTabs"></div>
+                  <div class="pro-select-options" id="rvRoleOptions"></div>
+                </div>
+              </div>
             </div>
             <div class="field">
               <label for="rvCompany">Company</label>
@@ -715,16 +769,34 @@
           </div>
           <div class="form-grid-2">
             <div class="field">
-              <label for="rvService">Category / Service</label>
-              <select id="rvService" class="select">
-                <option value="Product & Web">Product &amp; Web</option>
-                <option value="App Development">App Development</option>
-                <option value="Web Development">Web Development</option>
-                <option value="UI/UX Design">UI/UX Design</option>
-                <option value="AI & Automation">AI &amp; Automation</option>
-                <option value="Shopify / E-commerce">Shopify / E-commerce</option>
-                <option value="Student Review">Student Review (Courses)</option>
-              </select>
+              <span class="field-title">Category / Service *</span>
+              <div class="pro-select" id="rvServiceDropdown">
+                <div class="pro-select-control">
+                  <input
+                    id="rvService"
+                    class="pro-select-input"
+                    type="text"
+                    maxlength="36"
+                    value=""
+                    placeholder="Select category..."
+                    autocomplete="off"
+                    readonly
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-controls="rvServiceMenu"
+                  >
+                  <button type="button" id="rvServiceToggle" class="pro-select-toggle" aria-label="Toggle review category options" tabindex="-1">
+                    <svg class="pro-select-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="4 6 8 10 12 6"></polyline>
+                    </svg>
+                  </button>
+                </div>
+                <div id="rvServiceMenu" class="pro-select-menu" role="listbox" aria-label="Select review category" hidden>
+                  <div class="pro-select-options" id="rvServiceOptions"></div>
+                </div>
+              </div>
             </div>
             <div class="field">
               <label for="rvRating">Star Rating</label>
@@ -802,25 +874,32 @@
                 </div>
 
                 <div class="field">
-                  <span class="field-title">Role / Specialization * <small>Select or type custom</small></span>
+                  <span class="field-title">Role / Specialization *</span>
                   <div class="pro-select" id="tmRoleDropdown">
-                    <div class="pro-select-combobox">
-                      <input id="tmRole" class="pro-select-input" type="text" maxlength="55" placeholder="Select or type custom role..." autocomplete="off" value="Web & App Development Lead" required>
-                      <button type="button" id="tmRoleTrigger" class="pro-select-caret-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle role dropdown">
+                    <div class="pro-select-control">
+                      <input
+                        id="tmRole"
+                        class="pro-select-input"
+                        type="text"
+                        maxlength="55"
+                        value=""
+                        placeholder="Select role..."
+                        autocomplete="off"
+                        readonly
+                        role="combobox"
+                        aria-autocomplete="list"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                        aria-controls="tmRoleMenu"
+                      >
+                      <button type="button" id="tmRoleToggle" class="pro-select-toggle" aria-label="Toggle role options" tabindex="-1">
                         <svg class="pro-select-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                           <polyline points="4 6 8 10 12 6"></polyline>
                         </svg>
                       </button>
                     </div>
                     <div id="tmRoleMenu" class="pro-select-menu" role="listbox" aria-label="Select team member role" hidden>
-                      <div class="pro-select-tabs" id="tmRoleTabs">
-                        <button type="button" class="pro-select-tab is-active" data-role-tab="All">All</button>
-                        <button type="button" class="pro-select-tab" data-role-tab="Web & App">Web &amp; App</button>
-                        <button type="button" class="pro-select-tab" data-role-tab="E-Commerce">E-Com</button>
-                        <button type="button" class="pro-select-tab" data-role-tab="Digital Marketing">Marketing</button>
-                        <button type="button" class="pro-select-tab" data-role-tab="AI, Cloud & Design">AI/Design</button>
-                        <button type="button" class="pro-select-tab" data-role-tab="Leadership">Lead</button>
-                      </div>
+                      <div class="pro-select-tabs" id="tmRoleTabs"></div>
                       <div class="pro-select-options" id="tmRoleOptions"></div>
                     </div>
                   </div>
@@ -839,11 +918,25 @@
               </div>
 
               <div class="field">
-                <span class="field-title">Practice Category * <small>Select or type custom</small></span>
+                <span class="field-title">Practice Category *</span>
                 <div class="pro-select" id="tmDeptDropdown">
-                  <div class="pro-select-combobox">
-                    <input id="tmDepartment" class="pro-select-input" type="text" maxlength="36" placeholder="Select or type custom category..." autocomplete="off" value="Web & App" required>
-                    <button type="button" id="tmDeptTrigger" class="pro-select-caret-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle category dropdown">
+                  <div class="pro-select-control">
+                    <input
+                      id="tmDepartment"
+                      class="pro-select-input"
+                      type="text"
+                      maxlength="36"
+                      value=""
+                      placeholder="Select category..."
+                      autocomplete="off"
+                      readonly
+                      role="combobox"
+                      aria-autocomplete="list"
+                      aria-haspopup="listbox"
+                      aria-expanded="false"
+                      aria-controls="tmDeptMenu"
+                    >
+                    <button type="button" id="tmDeptToggle" class="pro-select-toggle" aria-label="Toggle practice category options" tabindex="-1">
                       <svg class="pro-select-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polyline points="4 6 8 10 12 6"></polyline>
                       </svg>

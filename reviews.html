@@ -79,6 +79,13 @@
                 <span>Product Lead</span>
               </div>
             </div>
+            <div class="review-card-footer">
+              <span class="review-card-date">Verified Client</span>
+              <button type="button" class="review-details-btn">
+                <span>View Details</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </div>
           </article>
 
           <article class="review-card reveal in-view" style="--reveal-i:1">
@@ -94,6 +101,13 @@
                 <span>Operations Director</span>
               </div>
             </div>
+            <div class="review-card-footer">
+              <span class="review-card-date">Verified Client</span>
+              <button type="button" class="review-details-btn">
+                <span>View Details</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </div>
           </article>
 
           <article class="review-card reveal in-view" style="--reveal-i:2">
@@ -108,6 +122,13 @@
                 <strong>Technology Client</strong>
                 <span>Founder</span>
               </div>
+            </div>
+            <div class="review-card-footer">
+              <span class="review-card-date">Verified Client</span>
+              <button type="button" class="review-details-btn">
+                <span>View Details</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
             </div>
           </article>
         </div>
@@ -245,6 +266,54 @@
       </div>
     </section>
   </main>
+
+  <!-- ================= REVIEW DETAILS MODAL ================= -->
+  <div id="reviewDetailModal" class="review-detail-backdrop" hidden>
+    <div class="review-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="rvDetailName">
+      <div class="review-detail-head">
+        <div class="review-detail-author">
+          <div id="rvDetailAvatar" class="review-detail-avatar">AM</div>
+          <div class="review-detail-title-wrap">
+            <h3 id="rvDetailName">Reviewer Name</h3>
+            <div class="review-detail-badges">
+              <span id="rvDetailService" class="review-service-pill">Category</span>
+              <span id="rvDetailFeatured" class="review-featured-pill" hidden>Featured</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" id="rvDetailCloseBtn" class="review-detail-close" aria-label="Close review details">✕</button>
+      </div>
+
+      <div class="review-detail-rating-row">
+        <div class="review-detail-stars-wrap">
+          <span id="rvDetailStars" class="stars" aria-label="5 out of 5 stars">★★★★★</span>
+          <span id="rvDetailRatingText" class="review-detail-rating-num">5.0 / 5</span>
+        </div>
+        <span id="rvDetailDate" class="review-detail-date">Verified Review</span>
+      </div>
+
+      <blockquote id="rvDetailQuote" class="review-detail-quote"></blockquote>
+
+      <div id="rvDetailMetaGrid" class="review-detail-meta-grid">
+        <div class="review-detail-meta-item">
+          <span id="rvDetailRoleLabel" class="review-detail-meta-label">Role / Title</span>
+          <strong id="rvDetailRoleValue">—</strong>
+        </div>
+        <div class="review-detail-meta-item" id="rvDetailCompanyWrap">
+          <span id="rvDetailCompanyLabel" class="review-detail-meta-label">Company</span>
+          <strong id="rvDetailCompanyValue">—</strong>
+        </div>
+      </div>
+
+      <div class="review-detail-foot">
+        <span class="review-detail-verified">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Verified &amp; Approved Review
+        </span>
+        <button type="button" id="rvDetailDoneBtn" class="btn btn-primary review-detail-done">Close</button>
+      </div>
+    </div>
+  </div>
 
   <button type="button" id="backToTop" class="back-to-top" aria-label="Back to top">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
