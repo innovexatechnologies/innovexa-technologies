@@ -404,18 +404,194 @@
 
   /* ---------- Auth & Official Gmail Two-Step Verification ---------- */
   var OFFICIAL_ADMIN_EMAIL = 'innovexa.technologies01@gmail.com';
+  var CHALLENGE_TTL_MS = 10 * 60 * 1000;
   var pendingEmailVerification = null;
+  var pendingApprovalAction = null;
   var resendCooldownTimer = null;
+  var challengePollTimer = null;
+  var isClaimingChallenge = false;
   var authBroadcast = typeof window.BroadcastChannel === 'function'
     ? new window.BroadcastChannel('innovexa_admin_auth')
     : null;
 
+  function generatePollSecret() {
+    if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+      var bytes = new Uint8Array(32);
+      window.crypto.getRandomValues(bytes);
+      return Array.prototype.map.call(bytes, function (b) {
+        return ('00' + b.toString(16)).slice(-2);
+      }).join('');
+    }
+    var out = '';
+    while (out.length < 64) {
+      out += Math.random().toString(16).slice(2);
+    }
+    return out.slice(0, 64);
+  }
+
+  function getBrowserHint() {
+    var ua = String((window.navigator && window.navigator.userAgent) || '');
+    var browser = /Edg\//i.test(ua) ? 'Microsoft Edge'
+      : /Chrome\//i.test(ua) ? 'Google Chrome'
+      : /Firefox\//i.test(ua) ? 'Mozilla Firefox'
+      : /Safari\//i.test(ua) ? 'Safari'
+      : 'Web Browser';
+    var os = /Windows/i.test(ua) ? 'Windows'
+      : /Android/i.test(ua) ? 'Android'
+      : /iPhone|iPad/i.test(ua) ? 'iOS'
+      : /Mac OS/i.test(ua) ? 'macOS'
+      : /Linux/i.test(ua) ? 'Linux'
+      : 'Desktop';
+    return browser + ' · ' + os;
+  }
+
+  function formatAuthErrorMessage(err, fallback) {
+    var msg = (err && err.message) ? String(err.message) : (fallback || 'Authentication failed.');
+    if (/rate\s*limit/i.test(msg)) {
+      return 'Supabase default email limit (2 emails/hour) was reached. Enable Custom Gmail SMTP in Supabase Project Settings -> Auth -> SMTP Settings for unlimited daily logins.';
+    }
+    if (/admin_login_challenges|create_admin_login_challenge/i.test(msg)) {
+      return 'Please run the updated admin/schema.sql in Supabase SQL Editor to enable cross-browser Gmail approval.';
+    }
+    return msg;
+  }
+
+  function stopChallengePolling() {
+    if (challengePollTimer) {
+      window.clearInterval(challengePollTimer);
+      challengePollTimer = null;
+    }
+    isClaimingChallenge = false;
+  }
+
+  async function cancelRemoteChallenge(challenge) {
+    if (!challenge || !challenge.challengeId || !challenge.pollSecret) return;
+    try {
+      var client = await DB.getClient({ persistSession: false });
+      if (!client) return;
+      await client.rpc('cancel_admin_login_challenge', {
+        p_challenge_id: challenge.challengeId,
+        p_poll_secret: challenge.pollSecret
+      });
+    } catch (e) {
+      /* ignore cancel cleanup errors */
+    }
+  }
+
+  async function pollChallengeOnce() {
+    if (!pendingEmailVerification || isClaimingChallenge) return;
+    if ((Date.now() - pendingEmailVerification.createdAt) > CHALLENGE_TTL_MS) {
+      var expired = pendingEmailVerification;
+      resetPendingVerification();
+      cancelRemoteChallenge(expired);
+      showAuthAlert('Sign-in confirmation expired. Please sign in again.', 'error');
+      return;
+    }
+
+    isClaimingChallenge = true;
+    try {
+      var client = await DB.getClient({ persistSession: false });
+      if (!client || !pendingEmailVerification) return;
+      var res = await client.rpc('claim_admin_login_challenge', {
+        p_challenge_id: pendingEmailVerification.challengeId,
+        p_poll_secret: pendingEmailVerification.pollSecret
+      });
+      if (res.error) return;
+      var data = res.data || {};
+      if (data.status === 'approved' && data.access_token && data.refresh_token) {
+        stopChallengePolling();
+        await completeHandoffLogin(data.access_token, data.refresh_token, true);
+      } else if (data.status === 'denied' || data.status === 'expired') {
+        stopChallengePolling();
+        resetPendingVerification();
+        showAuthAlert(
+          data.status === 'denied'
+            ? 'Sign-in request was denied from your official Gmail.'
+            : 'Sign-in confirmation expired. Please sign in again.',
+          'error'
+        );
+      }
+    } catch (e) {
+      /* ignore transient poll error */
+    } finally {
+      isClaimingChallenge = false;
+    }
+  }
+
+  function startChallengePolling() {
+    stopChallengePolling();
+    challengePollTimer = window.setInterval(pollChallengeOnce, 2000);
+  }
+
+  async function completeHandoffLogin(accessToken, refreshToken, skipRemoteCleanup) {
+    if (!pendingEmailVerification || !accessToken || !refreshToken) return;
+    var activeChallenge = pendingEmailVerification;
+    stopChallengePolling();
+    if (!skipRemoteCleanup) {
+      cancelRemoteChallenge(activeChallenge);
+    }
+    try {
+      showAuthAlert('Approval received! Opening Admin Studio...', 'info');
+      var tabClient = await DB.getClient({ persistSession: false });
+      var sessRes = await tabClient.auth.setSession({
+        access_token: accessToken,
+        refresh_token: refreshToken
+      });
+      if (sessRes.error) throw sessRes.error;
+      var user = sessRes.data && sessRes.data.user;
+      var isAdmin = await verifyAdminUser(tabClient, user);
+      if (!isAdmin) {
+        await tabClient.auth.signOut();
+        throw new Error('Access denied: only the official admin account (' + OFFICIAL_ADMIN_EMAIL + ') is authorized.');
+      }
+      state.client = tabClient;
+      await enterApp(user);
+      showToast('Gmail confirmation approved! Signed in to Innovexa Admin Studio.', 'success');
+    } catch (err) {
+      resetPendingVerification();
+      showAuthAlert(formatAuthErrorMessage(err, 'Could not complete Gmail confirmation in this tab.'), 'error');
+    }
+  }
+
+  function handoffSessionToWaitingTab(session) {
+    return new Promise(function (resolve) {
+      if (!authBroadcast || !session || !session.access_token || !session.refresh_token) {
+        resolve(false);
+        return;
+      }
+      var settled = false;
+      var timer = window.setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        authBroadcast.removeEventListener('message', onAck);
+        resolve(false);
+      }, 350);
+
+      function onAck(evt) {
+        if (settled) return;
+        if (evt && evt.data && evt.data.type === 'handoff-ack') {
+          settled = true;
+          window.clearTimeout(timer);
+          authBroadcast.removeEventListener('message', onAck);
+          resolve(true);
+        }
+      }
+
+      authBroadcast.addEventListener('message', onAck);
+      authBroadcast.postMessage({
+        type: 'handoff-session',
+        access_token: session.access_token,
+        refresh_token: session.refresh_token
+      });
+    });
+  }
+
   if (authBroadcast) {
     authBroadcast.addEventListener('message', function (evt) {
-      if (evt && evt.data && evt.data.type === 'gmail-confirmed' && pendingEmailVerification) {
-        if ($('otpStatusBadge')) $('otpStatusBadge').classList.add('is-confirmed');
-        if ($('otpStatusText')) $('otpStatusText').textContent = 'Confirmed! Admin Studio Open';
-        showAuthAlert('Gmail confirmation verified! Your Admin Studio dashboard is now open in the confirmed tab.', 'success');
+      if (!evt || !evt.data) return;
+      if (evt.data.type === 'handoff-session' && pendingEmailVerification) {
+        authBroadcast.postMessage({ type: 'handoff-ack' });
+        completeHandoffLogin(evt.data.access_token, evt.data.refresh_token);
       }
     });
   }
@@ -424,16 +600,35 @@
     return String(email || '').trim().toLowerCase() === OFFICIAL_ADMIN_EMAIL;
   }
 
-  function showAuthStep(step) {
+  function showAuthStep(step, doneVariant) {
     var isOtp = step === 'otp';
+    var isApprove = step === 'approve';
+    var isDone = step === 'done';
     var targetEmail = (pendingEmailVerification && pendingEmailVerification.email) || OFFICIAL_ADMIN_EMAIL;
-    if ($('loginForm')) $('loginForm').hidden = isOtp;
+    if ($('loginForm')) $('loginForm').hidden = isOtp || isApprove || isDone;
     if ($('otpVerifyWrap')) $('otpVerifyWrap').hidden = !isOtp;
+    if ($('approvalPromptWrap')) $('approvalPromptWrap').hidden = !isApprove;
+    if ($('confirmedDoneWrap')) $('confirmedDoneWrap').hidden = !isDone;
     if ($('otpTargetEmail')) $('otpTargetEmail').textContent = targetEmail;
     if ($('otpStepEmail')) $('otpStepEmail').textContent = targetEmail;
     if (!isOtp) {
       if ($('otpStatusBadge')) $('otpStatusBadge').classList.remove('is-confirmed');
       if ($('otpStatusText')) $('otpStatusText').textContent = 'Waiting for Gmail Confirmation';
+    }
+    if (isDone) {
+      var denied = doneVariant === 'denied';
+      if ($('doneStatusBadge')) {
+        $('doneStatusBadge').classList.toggle('is-confirmed', !denied);
+        $('doneStatusBadge').classList.toggle('is-denied', denied);
+      }
+      if ($('doneStatusLabel')) {
+        $('doneStatusLabel').textContent = denied ? 'Access Denied' : 'Access Approved';
+      }
+      if ($('doneStatusMessage')) {
+        $('doneStatusMessage').innerHTML = denied
+          ? 'The sign-in request was <strong>denied</strong>. The waiting browser has been blocked.'
+          : 'You approved the sign-in request. Your original browser window is now opening <strong>Innovexa Admin Studio</strong>. You can close this tab safely.';
+      }
     }
   }
 
@@ -468,6 +663,8 @@
 
   function resetPendingVerification() {
     pendingEmailVerification = null;
+    pendingApprovalAction = null;
+    stopChallengePolling();
     clearResendCooldown();
     showAuthStep('login');
   }
@@ -500,6 +697,8 @@
   async function enterApp(user) {
     state.user = user;
     pendingEmailVerification = null;
+    pendingApprovalAction = null;
+    stopChallengePolling();
     clearResendCooldown();
     authView.hidden = true;
     appView.hidden = false;
@@ -591,15 +790,48 @@
           throw new Error('Access denied: only the official admin account (' + OFFICIAL_ADMIN_EMAIL + ') is authorized.');
         }
 
+        // Check for an active pending cross-browser/cross-profile sign-in request
+        var challengeRes = await callbackClient
+          .from('admin_login_challenges')
+          .select('id, browser_hint, created_at, expires_at')
+          .eq('status', 'pending')
+          .gt('expires_at', new Date().toISOString())
+          .order('created_at', { ascending: false })
+          .limit(1);
+
+        var activeChallenge = (!challengeRes.error && challengeRes.data && challengeRes.data[0]) ? challengeRes.data[0] : null;
+        if (activeChallenge) {
+          pendingApprovalAction = {
+            client: callbackClient,
+            session: confirmedSession,
+            challenge: activeChallenge
+          };
+          if ($('approveBrowserHint')) $('approveBrowserHint').textContent = activeChallenge.browser_hint || 'Web Browser';
+          if ($('approveRequestTime')) $('approveRequestTime').textContent = DB.formatDate(activeChallenge.created_at) || 'Just now';
+          showAuthAlert('', '');
+          showAuthStep('approve');
+          return;
+        }
+
+        var handedOff = await handoffSessionToWaitingTab(confirmedSession);
+        if (handedOff) {
+          callbackClient = null;
+          showAuthAlert('', '');
+          showAuthStep('done', 'approved');
+          if (typeof window.close === 'function') {
+            try { window.close(); } catch (e) { /* ignore browser close block */ }
+          }
+          return;
+        }
+
         state.client = callbackClient;
-        if (authBroadcast) authBroadcast.postMessage({ type: 'gmail-confirmed' });
         await enterApp(confirmedSession.user);
         showToast('Gmail confirmation verified! Signed in to Innovexa Admin Studio.', 'success');
         return;
       } catch (err) {
         stripAuthUrlParams();
         enterAuth();
-        showAuthAlert(err.message || 'Gmail confirmation failed. Please try signing in again.', 'error');
+        showAuthAlert(formatAuthErrorMessage(err, 'Gmail confirmation failed. Please try signing in again.'), 'error');
         return;
       }
     }
@@ -642,25 +874,125 @@
       if (res.error) throw res.error;
 
       var isAdmin = await verifyAdminUser(authClient, res.data.user);
-      await authClient.auth.signOut();
       if (!isAdmin) {
+        await authClient.auth.signOut();
         throw new Error('Access denied: this user is not listed in public.admin_users.');
       }
 
-      await sendOfficialGmailConfirmation(email);
+      var pollSecret = generatePollSecret();
+      var challengeRpc = await authClient.rpc('create_admin_login_challenge', {
+        p_poll_secret: pollSecret,
+        p_browser_hint: getBrowserHint()
+      });
+      await authClient.auth.signOut();
+      if (challengeRpc.error || !challengeRpc.data) {
+        throw challengeRpc.error || new Error('Could not initialize cross-browser approval challenge.');
+      }
 
-      pendingEmailVerification = { email: email, createdAt: Date.now() };
+      var challengeObj = {
+        email: email,
+        challengeId: challengeRpc.data,
+        pollSecret: pollSecret,
+        createdAt: Date.now()
+      };
+
+      try {
+        await sendOfficialGmailConfirmation(email);
+      } catch (otpErr) {
+        cancelRemoteChallenge(challengeObj);
+        throw otpErr;
+      }
+
+      pendingEmailVerification = challengeObj;
       if ($('loginPassword')) $('loginPassword').value = '';
       showAuthStep('otp');
       startResendCooldown(60);
-      showAuthAlert('Password verified! Sign-in link sent to ' + email + '. Click "Sign in" inside Gmail to open the Admin Panel.', 'success');
+      startChallengePolling();
+      showAuthAlert('Password verified! Confirmation link sent to ' + email + '. Approve from your Gmail — this tab will open automatically.', 'success');
     } catch (err) {
-      showAuthAlert(err.message || 'Sign in failed.', 'error');
+      showAuthAlert(formatAuthErrorMessage(err, 'Sign in failed.'), 'error');
     } finally {
       btn.disabled = false;
       btn.innerHTML = '<span>Continue to Gmail Verification</span>';
     }
   });
+
+  if ($('approveLoginBtn')) {
+    $('approveLoginBtn').addEventListener('click', async function () {
+      if (!pendingApprovalAction) return;
+      var approveBtn = $('approveLoginBtn');
+      var denyBtn = $('denyLoginBtn');
+      approveBtn.disabled = true;
+      if (denyBtn) denyBtn.disabled = true;
+      approveBtn.textContent = 'Approving...';
+      showAuthAlert('', '');
+
+      try {
+        var action = pendingApprovalAction;
+        var upd = await action.client
+          .from('admin_login_challenges')
+          .update({
+            status: 'approved',
+            approved_access_token: action.session.access_token,
+            approved_refresh_token: action.session.refresh_token,
+            responded_at: new Date().toISOString()
+          })
+          .eq('id', action.challenge.id)
+          .eq('status', 'pending');
+        if (upd.error) throw upd.error;
+
+        await handoffSessionToWaitingTab(action.session);
+        pendingApprovalAction = null;
+        showAuthStep('done', 'approved');
+      } catch (err) {
+        showAuthAlert(formatAuthErrorMessage(err, 'Could not approve sign-in request.'), 'error');
+      } finally {
+        approveBtn.disabled = false;
+        if (denyBtn) denyBtn.disabled = false;
+        approveBtn.innerHTML = '<span>✓ Yes, Allow Access</span>';
+      }
+    });
+  }
+
+  if ($('denyLoginBtn')) {
+    $('denyLoginBtn').addEventListener('click', async function () {
+      if (!pendingApprovalAction) return;
+      var approveBtn = $('approveLoginBtn');
+      var denyBtn = $('denyLoginBtn');
+      denyBtn.disabled = true;
+      if (approveBtn) approveBtn.disabled = true;
+      denyBtn.textContent = 'Denying...';
+      showAuthAlert('', '');
+
+      try {
+        var action = pendingApprovalAction;
+        await action.client
+          .from('admin_login_challenges')
+          .update({
+            status: 'denied',
+            approved_access_token: null,
+            approved_refresh_token: null,
+            responded_at: new Date().toISOString()
+          })
+          .eq('id', action.challenge.id);
+        await action.client.auth.signOut();
+        pendingApprovalAction = null;
+        showAuthStep('done', 'denied');
+      } catch (err) {
+        showAuthAlert(formatAuthErrorMessage(err, 'Could not deny sign-in request.'), 'error');
+      } finally {
+        denyBtn.disabled = false;
+        if (approveBtn) approveBtn.disabled = false;
+        denyBtn.innerHTML = '<span>✕ No, Deny</span>';
+      }
+    });
+  }
+
+  if ($('closeConfirmedTabBtn')) {
+    $('closeConfirmedTabBtn').addEventListener('click', function () {
+      if (typeof window.close === 'function') window.close();
+    });
+  }
 
   if ($('resendOtpBtn')) {
     $('resendOtpBtn').addEventListener('click', async function () {
@@ -679,14 +1011,16 @@
       } catch (err) {
         btn.disabled = false;
         btn.textContent = 'Resend Link';
-        showAuthAlert(err.message || 'Could not resend confirmation link right now.', 'error');
+        showAuthAlert(formatAuthErrorMessage(err, 'Could not resend confirmation link right now.'), 'error');
       }
     });
   }
 
   if ($('backToLoginBtn')) {
     $('backToLoginBtn').addEventListener('click', function () {
+      var prev = pendingEmailVerification;
       resetPendingVerification();
+      cancelRemoteChallenge(prev);
       showAuthAlert('', '');
     });
   }

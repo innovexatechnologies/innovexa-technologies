@@ -39,7 +39,17 @@ Every Admin sign-in checks email + password first, then sends a confirmation mes
      - `http://localhost:8080/admin/index.html` (for local testing)
 2. In **Authentication** → **Email Templates** → **Magic Link**:
    - Keep `{{ .ConfirmationURL }}` for one-click **Sign in** confirmation directly from Gmail.
-3. *(Recommended)* In **Project Settings** → **Auth** → **SMTP Settings**, configure your Gmail SMTP (using a Google App Password) or Resend so confirmation emails deliver reliably without hitting Supabase's built-in 2 emails/hour limit.
+3. **Remove the 2 Emails/Hour Limit (Custom Gmail SMTP + Rate Limits)**:
+   Supabase's built-in default mailer only allows ~2 confirmation emails per hour. To log in as many times per day as you need:
+   - Enable 2-Step Verification on `innovexa.technologies01@gmail.com` → create a Google **App Password** (https://myaccount.google.com/apppasswords).
+   - In Supabase Dashboard → **Project Settings** → **Auth** → **SMTP Settings**, toggle **Enable Custom SMTP** ON:
+     - **Sender email**: `innovexa.technologies01@gmail.com`
+     - **Sender name**: `Innovexa Admin Studio`
+     - **Host**: `smtp.gmail.com`
+     - **Port number**: `465` (or `587`)
+     - **Username**: `innovexa.technologies01@gmail.com`
+     - **Password**: *(your 16-character Google App Password)*
+   - Then in **Authentication** → **Rate Limits**, increase **Emails sent** (e.g. `30` or `60` per hour).
 
 ## 4. Add Your Supabase Keys to the Website
 Open `js/supabase-config.js` and paste your **Project URL** and **Anon (public) Key** (from Supabase Dashboard → **Project Settings** → **API**):

@@ -64,21 +64,63 @@
             <span id="otpStatusText">Waiting for Gmail Confirmation</span>
           </div>
           <p class="auth-otp-note">
-            A one-time sign-in link has been sent to <strong id="otpTargetEmail">innovexa.technologies01@gmail.com</strong>.
+            A one-time sign-in confirmation link has been sent to <strong id="otpTargetEmail">innovexa.technologies01@gmail.com</strong>.
           </p>
           <ol class="auth-wait-steps">
-            <li>Open your official Gmail inbox (<strong id="otpStepEmail">innovexa.technologies01@gmail.com</strong>).</li>
+            <li>Check your official Gmail inbox (<strong id="otpStepEmail">innovexa.technologies01@gmail.com</strong>).</li>
             <li>Open the email titled <strong>Your sign-in link</strong> and click <strong>Sign in</strong>.</li>
-            <li>Your Innovexa Admin Studio dashboard will open immediately after confirmation.</li>
+            <li>This tab will automatically unlock and open your Admin Studio dashboard.</li>
           </ol>
-          <a href="https://mail.google.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width:100%;">
-            <span>Open Gmail Inbox</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          </a>
+          <button type="button" id="awaitingConfirmBtn" class="btn auth-wait-btn" disabled>
+            <span class="auth-wait-spinner" aria-hidden="true"></span>
+            <span>Awaiting Gmail Confirmation...</span>
+          </button>
           <div class="auth-otp-actions">
             <button type="button" id="resendOtpBtn" class="btn btn-secondary btn-sm">Resend Link</button>
             <button type="button" id="backToLoginBtn" class="btn btn-ghost btn-sm">← Back to Sign In</button>
           </div>
+        </div>
+
+        <div id="approvalPromptWrap" class="auth-otp-panel" hidden>
+          <div class="auth-otp-badge">
+            <span class="auth-wait-dot" aria-hidden="true"></span>
+            <span>Verify Sign-In Request</span>
+          </div>
+          <h2 class="auth-approve-title">Allow access to Admin Studio?</h2>
+          <p class="auth-otp-note">
+            A sign-in attempt was initiated using the verified password for <strong>innovexa.technologies01@gmail.com</strong>. Confirm whether you want to grant access on that browser.
+          </p>
+          <div class="auth-approve-meta">
+            <div class="auth-approve-row">
+              <span>Device / Browser</span>
+              <strong id="approveBrowserHint">Web Browser</strong>
+            </div>
+            <div class="auth-approve-row">
+              <span>Requested</span>
+              <strong id="approveRequestTime">Just now</strong>
+            </div>
+          </div>
+          <div class="auth-approve-actions">
+            <button type="button" id="approveLoginBtn" class="btn btn-primary" style="flex:1;">
+              <span>✓ Yes, Allow Access</span>
+            </button>
+            <button type="button" id="denyLoginBtn" class="btn btn-danger" style="flex:1;">
+              <span>✕ No, Deny</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="confirmedDoneWrap" class="auth-otp-panel" hidden>
+          <div class="auth-otp-badge is-confirmed" id="doneStatusBadge">
+            <span class="auth-wait-dot" aria-hidden="true"></span>
+            <span id="doneStatusLabel">Access Approved</span>
+          </div>
+          <p class="auth-otp-note" id="doneStatusMessage">
+            You approved the sign-in request. Your original browser window is now opening <strong>Innovexa Admin Studio</strong>. You can close this tab safely.
+          </p>
+          <button type="button" id="closeConfirmedTabBtn" class="btn btn-primary" style="width:100%;">
+            <span>Close This Tab</span>
+          </button>
         </div>
 
         <div class="auth-footer-links">

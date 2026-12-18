@@ -300,7 +300,169 @@ create policy "Admins can delete team members"
   using (public.is_admin());
 
 -- ----------------------------------------------------------------------------
--- 6. STORAGE BUCKET FOR PORTFOLIO, BLOG & TEAM MEDIA
+-- 6. CROSS-BROWSER ADMIN LOGIN APPROVAL CHALLENGES (Two-Step Gmail Approval)
+-- ----------------------------------------------------------------------------
+create table if not exists public.admin_login_challenges (
+  id uuid primary key default gen_random_uuid(),
+  admin_user_id uuid not null references auth.users (id) on delete cascade,
+  poll_secret_hash text not null,
+  browser_hint text not null default 'Web Browser',
+  status text not null default 'pending' check (status in ('pending', 'approved', 'denied', 'consumed')),
+  approved_access_token text,
+  approved_refresh_token text,
+  expires_at timestamptz not null default (now() + interval '10 minutes'),
+  responded_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+alter table public.admin_login_challenges enable row level security;
+
+revoke all on public.admin_login_challenges from anon;
+grant select, insert, update on public.admin_login_challenges to authenticated;
+
+drop policy if exists "Admins manage login challenges" on public.admin_login_challenges;
+create policy "Admins manage login challenges"
+  on public.admin_login_challenges
+  for all
+  to authenticated
+  using (public.is_admin() and admin_user_id = auth.uid())
+  with check (public.is_admin() and admin_user_id = auth.uid());
+
+create or replace function public.create_admin_login_challenge(
+  p_poll_secret text,
+  p_browser_hint text default 'Web Browser'
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_id uuid;
+begin
+  if not public.is_admin() then
+    raise exception 'Access denied';
+  end if;
+  if coalesce(length(trim(p_poll_secret)), 0) < 32 then
+    raise exception 'Invalid poll secret';
+  end if;
+
+  update public.admin_login_challenges
+  set status = 'denied',
+      approved_access_token = null,
+      approved_refresh_token = null,
+      responded_at = now()
+  where admin_user_id = auth.uid()
+    and status = 'pending';
+
+  insert into public.admin_login_challenges (
+    admin_user_id,
+    poll_secret_hash,
+    browser_hint
+  ) values (
+    auth.uid(),
+    encode(digest(p_poll_secret, 'sha256'), 'hex'),
+    left(coalesce(nullif(trim(p_browser_hint), ''), 'Web Browser'), 80)
+  )
+  returning id into v_id;
+
+  return v_id;
+end;
+$$;
+
+create or replace function public.claim_admin_login_challenge(
+  p_challenge_id uuid,
+  p_poll_secret text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_row public.admin_login_challenges%rowtype;
+  v_hash text;
+begin
+  if p_challenge_id is null or coalesce(length(trim(p_poll_secret)), 0) < 32 then
+    return jsonb_build_object('status', 'invalid');
+  end if;
+
+  v_hash := encode(digest(p_poll_secret, 'sha256'), 'hex');
+
+  select * into v_row
+  from public.admin_login_challenges
+  where id = p_challenge_id
+    and poll_secret_hash = v_hash
+  for update;
+
+  if not found then
+    return jsonb_build_object('status', 'invalid');
+  end if;
+
+  if v_row.expires_at <= now() and v_row.status = 'pending' then
+    update public.admin_login_challenges
+    set status = 'denied',
+        approved_access_token = null,
+        approved_refresh_token = null,
+        responded_at = now()
+    where id = v_row.id;
+    return jsonb_build_object('status', 'expired');
+  end if;
+
+  if v_row.status = 'approved' then
+    update public.admin_login_challenges
+    set status = 'consumed',
+        approved_access_token = null,
+        approved_refresh_token = null
+    where id = v_row.id;
+
+    return jsonb_build_object(
+      'status', 'approved',
+      'access_token', v_row.approved_access_token,
+      'refresh_token', v_row.approved_refresh_token
+    );
+  end if;
+
+  return jsonb_build_object('status', v_row.status);
+end;
+$$;
+
+create or replace function public.cancel_admin_login_challenge(
+  p_challenge_id uuid,
+  p_poll_secret text
+)
+returns void
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+begin
+  if p_challenge_id is null or coalesce(length(trim(p_poll_secret)), 0) < 32 then
+    return;
+  end if;
+
+  update public.admin_login_challenges
+  set status = 'denied',
+      approved_access_token = null,
+      approved_refresh_token = null,
+      responded_at = now()
+  where id = p_challenge_id
+    and poll_secret_hash = encode(digest(p_poll_secret, 'sha256'), 'hex')
+    and status in ('pending', 'approved');
+end;
+$$;
+
+revoke all on function public.create_admin_login_challenge(text, text) from public;
+grant execute on function public.create_admin_login_challenge(text, text) to authenticated;
+
+revoke all on function public.claim_admin_login_challenge(uuid, text) from public;
+grant execute on function public.claim_admin_login_challenge(uuid, text) to anon, authenticated;
+
+revoke all on function public.cancel_admin_login_challenge(uuid, text) from public;
+grant execute on function public.cancel_admin_login_challenge(uuid, text) to anon, authenticated;
+
+-- ----------------------------------------------------------------------------
+-- 7. STORAGE BUCKET FOR PORTFOLIO, BLOG & TEAM MEDIA
 -- ----------------------------------------------------------------------------
 insert into storage.buckets (id, name, public)
 values ('innovexa-media', 'innovexa-media', true)
