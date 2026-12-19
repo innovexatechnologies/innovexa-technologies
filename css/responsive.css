@@ -83,7 +83,7 @@ a, button, input, select, textarea, .nav-toggle, .btn {
     gap: 8px !important;
     flex-shrink: 1 !important;
     min-width: 0 !important;
-    max-width: calc(100% - 60px) !important;
+    max-width: calc(100% - 106px) !important;
     overflow: hidden !important;
     text-decoration: none !important;
   }
@@ -646,5 +646,114 @@ a, button, input, select, textarea, .nav-toggle, .btn {
   .btn {
     padding: 12px 18px !important;
     font-size: 0.88rem !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. LIGHT MODE RESPONSIVE HEADER & MOBILE DRAWER OVERRIDES
+   Applies in both Light DOM (html[data-theme="light"]) and Shadow DOM (:host)
+   -------------------------------------------------------------------------- */
+@media (max-width: 991px) {
+  html[data-theme="light"] .site-header,
+  :host([data-theme="light"]) .site-header {
+    background: rgba(248, 250, 255, 0.92) !important;
+    border-bottom-color: rgba(15, 23, 42, 0.12) !important;
+  }
+
+  html[data-theme="light"] .nav-toggle,
+  html[data-theme="light"] .menu-toggle,
+  html[data-theme="light"] .nav button.menu-btn,
+  html[data-theme="light"] #navToggle,
+  html[data-theme="light"] #menuToggle,
+  :host([data-theme="light"]) .nav-toggle,
+  :host([data-theme="light"]) .menu-toggle,
+  :host([data-theme="light"]) .nav button.menu-btn,
+  :host([data-theme="light"]) #navToggle,
+  :host([data-theme="light"]) #menuToggle {
+    background: #eff4fb !important;
+    border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  }
+
+  html[data-theme="light"] .menu-toggle span,
+  html[data-theme="light"] .nav-toggle span,
+  :host([data-theme="light"]) .menu-toggle span,
+  :host([data-theme="light"]) .nav-toggle span {
+    background: #0f172a !important;
+  }
+
+  html[data-theme="light"] .main-nav,
+  html[data-theme="light"] .nav nav,
+  :host([data-theme="light"]) .main-nav,
+  :host([data-theme="light"]) .nav nav {
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.12) !important;
+    box-shadow: 0 20px 44px rgba(15, 23, 42, 0.14) !important;
+  }
+
+  html[data-theme="light"] .main-nav a:not(.mobile-cta):not(.nav-cta),
+  html[data-theme="light"] .main-nav button.nav-dropdown-toggle,
+  html[data-theme="light"] .nav nav a:not(.mobile-cta):not(.nav-cta),
+  :host([data-theme="light"]) .main-nav a:not(.mobile-cta):not(.nav-cta),
+  :host([data-theme="light"]) .main-nav button.nav-dropdown-toggle,
+  :host([data-theme="light"]) .nav nav a:not(.mobile-cta):not(.nav-cta) {
+    color: #1e293b !important;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+  }
+
+  html[data-theme="light"] .main-nav a:not(.mobile-cta):not(.nav-cta):hover,
+  html[data-theme="light"] .main-nav a:not(.mobile-cta):not(.nav-cta).active,
+  html[data-theme="light"] .main-nav button.nav-dropdown-toggle:hover,
+  html[data-theme="light"] .main-nav button.nav-dropdown-toggle.active,
+  html[data-theme="light"] .main-nav .nav-dropdown.open > button.nav-dropdown-toggle,
+  html[data-theme="light"] .nav nav a:not(.mobile-cta):not(.nav-cta):hover,
+  html[data-theme="light"] .nav nav a:not(.mobile-cta):not(.nav-cta).active,
+  :host([data-theme="light"]) .main-nav a:not(.mobile-cta):not(.nav-cta):hover,
+  :host([data-theme="light"]) .main-nav a:not(.mobile-cta):not(.nav-cta).active,
+  :host([data-theme="light"]) .main-nav button.nav-dropdown-toggle:hover,
+  :host([data-theme="light"]) .main-nav button.nav-dropdown-toggle.active,
+  :host([data-theme="light"]) .main-nav .nav-dropdown.open > button.nav-dropdown-toggle,
+  :host([data-theme="light"]) .nav nav a:not(.mobile-cta):not(.nav-cta):hover,
+  :host([data-theme="light"]) .nav nav a:not(.mobile-cta):not(.nav-cta).active {
+    background: rgba(37, 99, 235, 0.08) !important;
+    color: #1d4ed8 !important;
+  }
+
+  html[data-theme="light"] .main-nav a.nav-cta,
+  html[data-theme="light"] .nav nav a.cta-mini,
+  html[data-theme="light"] .main-nav .mobile-cta,
+  :host([data-theme="light"]) .main-nav a.nav-cta,
+  :host([data-theme="light"]) .nav nav a.cta-mini,
+  :host([data-theme="light"]) .main-nav .mobile-cta {
+    background: linear-gradient(135deg, #8fe8ff 0%, #4ba2ff 42%, #5b6dff 100%) !important;
+    color: #06111d !important;
+  }
+
+  html[data-theme="light"] .main-nav .nav-dropdown-menu,
+  :host([data-theme="light"]) .main-nav .nav-dropdown-menu {
+    border-left: 2px solid rgba(37, 99, 235, 0.35) !important;
+  }
+
+  html[data-theme="light"] .main-nav .nav-dropdown-item,
+  :host([data-theme="light"]) .main-nav .nav-dropdown-item {
+    background: rgba(15, 23, 42, 0.03) !important;
+  }
+
+  html[data-theme="light"] .main-nav .nav-dropdown-item.active,
+  :host([data-theme="light"]) .main-nav .nav-dropdown-item.active {
+    background: rgba(37, 99, 235, 0.12) !important;
+    color: #1d4ed8 !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .brand {
+    max-width: calc(100% - 94px) !important;
+  }
+
+  .theme-toggle {
+    width: 36px !important;
+    height: 36px !important;
   }
 }

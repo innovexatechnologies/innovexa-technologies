@@ -41,9 +41,40 @@
     return esc(str).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   }
 
+  function isLightModeActive() {
+    if (document.documentElement.getAttribute('data-theme') === 'light') return true;
+    try {
+      return window.localStorage.getItem('innovexa-theme') === 'light';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function applyLocalReaderModalTheme(modal) {
+    if (!modal) return;
+    var isLight = isLightModeActive();
+    modal.style.background = isLight ? 'rgba(15, 23, 42, 0.52)' : 'rgba(4, 6, 12, 0.84)';
+    var dialog = modal.querySelector('[role="dialog"]');
+    if (dialog) {
+      dialog.style.background = isLight ? '#ffffff' : '#0b1124';
+      dialog.style.borderColor = isLight ? 'rgba(15, 23, 42, 0.14)' : 'rgba(198, 206, 224, 0.22)';
+      dialog.style.color = isLight ? '#1e293b' : '#e5ebf5';
+      dialog.style.boxShadow = isLight ? '0 28px 72px rgba(15, 23, 42, 0.22)' : '0 28px 80px rgba(0, 0, 0, 0.75)';
+    }
+    var closeBtn = modal.querySelector('#localReaderClose');
+    if (closeBtn) {
+      closeBtn.style.borderColor = isLight ? 'rgba(15, 23, 42, 0.16)' : 'rgba(255, 255, 255, 0.16)';
+      closeBtn.style.background = isLight ? '#f1f5f9' : '#121b38';
+      closeBtn.style.color = isLight ? '#0f172a' : '#ffffff';
+    }
+  }
+
   function ensureLocalReaderModal() {
     var existing = document.getElementById('innovexaArticleModal');
-    if (existing) return existing;
+    if (existing) {
+      applyLocalReaderModalTheme(existing);
+      return existing;
+    }
 
     var modal = document.createElement('div');
     modal.id = 'innovexaArticleModal';
@@ -61,6 +92,7 @@
         '<div id="localReaderBody"></div>' +
       '</div>';
     document.body.appendChild(modal);
+    applyLocalReaderModalTheme(modal);
 
     modal.addEventListener('click', function (e) {
       if (e.target === modal) modal.hidden = true;
@@ -76,12 +108,13 @@
 
   function buildReaderHtml(post) {
     var cover = DB.sanitizeUrl(post.cover_image_url, true);
+    var isLight = isLightModeActive();
     return (
-      '<div style="font-family:\'IBM Plex Mono\',monospace;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#7fa6ff;margin-bottom:10px;">' +
+      '<div style="font-family:\'IBM Plex Mono\',monospace;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:' + (isLight ? '#1d4ed8' : '#7fa6ff') + ';margin-bottom:10px;">' +
         esc(post.category || 'Journal') +
       '</div>' +
-      '<h1 style="margin:0 0 12px;font-size:clamp(1.45rem,3vw,2.1rem);line-height:1.2;color:#f3f6fc;">' + esc(post.title) + '</h1>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:#8e9ab8;margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,0.1);">' +
+      '<h1 style="margin:0 0 12px;font-size:clamp(1.45rem,3vw,2.1rem);line-height:1.2;color:' + (isLight ? '#0f172a' : '#f3f6fc') + ';">' + esc(post.title) + '</h1>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:' + (isLight ? '#64748b' : '#8e9ab8') + ';margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid ' + (isLight ? 'rgba(15,23,42,0.1)' : 'rgba(255,255,255,0.1)') + ';">' +
         '<span>By ' + esc(post.author_name || 'Innovexa Team') + '</span>' +
         '<span>' + esc(post.read_time || '5 min read') + '</span>' +
         '<span>' + esc(DB.formatDate(post.published_date)) + '</span>' +
@@ -89,7 +122,7 @@
       (cover
         ? '<img src="' + esc(cover) + '" alt="' + esc(post.title) + '" style="width:100%;max-height:340px;object-fit:cover;border-radius:14px;margin-bottom:22px;">'
         : '') +
-      '<div class="reader-prose" style="font-size:16px;line-height:1.75;color:#cfd7e6;">' +
+      '<div class="reader-prose" style="font-size:16px;line-height:1.75;color:' + (isLight ? '#334155' : '#cfd7e6') + ';">' +
         renderArticleBody(post.content || post.excerpt) +
       '</div>'
     );

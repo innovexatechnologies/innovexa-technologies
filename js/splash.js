@@ -65,10 +65,25 @@
        through assembly and into the final sharp logo.
     ========================================================= */
 
+    var isLightSplash = false;
+
+    try {
+
+        isLightSplash =
+            document.documentElement.getAttribute('data-theme') === 'light' ||
+            window.localStorage.getItem('innovexa-theme') === 'light';
+
+    } catch (error) {
+
+        isLightSplash =
+            document.documentElement.getAttribute('data-theme') === 'light';
+
+    }
+
     if (splash) {
 
         splash.style.backgroundColor =
-            '#000000';
+            isLightSplash ? '#f4f7fc' : '#000000';
 
     }
 
@@ -2129,19 +2144,23 @@
     ========================================================= */
 
     if (
-        logoEl &&
-        logoEl.getAttribute('src')
+        isLightSplash ||
+        (logoEl &&
+        logoEl.getAttribute('src'))
     ) {
 
         /*
          * IMPORTANT:
          * Use the same source as the hidden
-         * splash logo.
+         * splash logo, or transparent logo2
+         * when Light Mode is active.
          */
         img.src =
-            logoEl.getAttribute(
-                'src'
-            );
+            isLightSplash
+                ? 'assets/logo2.png'
+                : logoEl.getAttribute(
+                    'src'
+                );
 
     }
 

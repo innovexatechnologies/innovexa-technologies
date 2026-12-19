@@ -1268,7 +1268,7 @@
     if (footEl) {
       footEl.innerHTML =
         '<span>Queue Status: <strong style="color:var(--text-bright);">' + pending.length + ' pending</strong> · ' + approved.length + ' approved · ' + rejected.length + ' rejected</span>' +
-        '<span>Avg Rating: <strong style="color:#fbbf24;">' + esc(avg) + ' ★</strong></span>';
+        '<span>Avg Rating: <strong class="stars-display">' + esc(avg) + ' ★</strong></span>';
     }
 
     // Recent Summary
@@ -1516,7 +1516,7 @@
             : '<div class="preview-empty-art"><strong>764 × 544 px</strong><span>Upload or paste a 764×544 image</span></div>') +
         '</div>' +
         '<div class="admin-project-body">' +
-          '<div style="font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.16em;color:rgba(238,240,245,0.62);margin-bottom:2px;">' + esc(code) + '</div>' +
+          '<div style="font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.16em;color:var(--text-dim);margin-bottom:2px;">' + esc(code) + '</div>' +
           '<div class="admin-project-meta">' + esc(cat) + ' · ' + esc(badge) + '</div>' +
           '<h4>' + esc(title) + '</h4>' +
           '<p>' + esc(desc) + '</p>' +

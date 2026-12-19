@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Innovexa Technologies</title>
     <link rel="icon" type="image/jpeg" href="assets/head.jpeg">
+    <script src="js/theme.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -3946,7 +3947,206 @@
                 grid-column: 2 !important;
             }
         }
+
+        /* ===== HEADER THEME TOGGLE + BALANCED LIGHT MODE HEADER & FOOTER ===== */
+        .theme-toggle {
+            appearance: none;
+            -webkit-appearance: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background .22s ease, border-color .22s ease, color .22s ease, transform .22s ease;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(28, 181, 255, 0.14);
+            border-color: rgba(28, 181, 255, 0.45);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .theme-toggle svg {
+            width: 18px;
+            height: 18px;
+            display: block;
+            pointer-events: none;
+        }
+
+        .theme-toggle .theme-icon-moon {
+            display: none;
+        }
+
+        html[data-theme="light"] .theme-toggle {
+            background: #eff4fb;
+            border-color: rgba(15, 23, 42, 0.15);
+            color: #0f172a;
+        }
+
+        html[data-theme="light"] .theme-toggle:hover {
+            background: #dbeafe;
+            border-color: rgba(37, 99, 235, 0.45);
+            color: #1d4ed8;
+        }
+
+        html[data-theme="light"] .theme-toggle .theme-icon-sun {
+            display: none;
+        }
+
+        html[data-theme="light"] .theme-toggle .theme-icon-moon {
+            display: block;
+        }
+
+        /* Header Light Mode: frosted slate-pearl glass (distinct, not flat white) */
+        html[data-theme="light"] .site-header {
+            background: rgba(248, 250, 255, 0.90);
+            border-bottom-color: rgba(15, 23, 42, 0.11);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        html[data-theme="light"] .brand .icon-mark {
+            filter: drop-shadow(0 2px 6px rgba(21, 104, 255, 0.16));
+        }
+
+        html[data-theme="light"] .brand .wordmark .name .n1 {
+            background: linear-gradient(180deg, #0f172a 0%, #334155 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        html[data-theme="light"] .brand .wordmark .name .n2 {
+            filter: brightness(0.84) contrast(1.22) drop-shadow(0 1px 3px rgba(21, 104, 255, 0.2));
+        }
+
+        html[data-theme="light"] .brand .wordmark .tagline .rule {
+            background: #2563eb;
+            opacity: 0.78;
+        }
+
+        html[data-theme="light"] .brand .wordmark .tagline span.label {
+            color: #475569;
+        }
+
+        html[data-theme="light"] nav.main-nav a:not(.mobile-cta),
+        html[data-theme="light"] nav.main-nav button.nav-dropdown-toggle {
+            color: #1e293b;
+        }
+
+        html[data-theme="light"] nav.main-nav a:not(.mobile-cta):hover,
+        html[data-theme="light"] nav.main-nav a:not(.mobile-cta).active,
+        html[data-theme="light"] nav.main-nav .nav-dropdown:hover > .nav-dropdown-link,
+        html[data-theme="light"] nav.main-nav .nav-dropdown.open > .nav-dropdown-link,
+        html[data-theme="light"] nav.main-nav button.nav-dropdown-toggle:hover,
+        html[data-theme="light"] nav.main-nav button.nav-dropdown-toggle.active,
+        html[data-theme="light"] nav.main-nav .nav-dropdown.open > button.nav-dropdown-toggle {
+            color: #1d4ed8;
+        }
+
+        html[data-theme="light"] nav.main-nav .nav-dropdown-menu {
+            background: rgba(255, 255, 255, 0.98);
+            border-color: rgba(15, 23, 42, 0.12);
+            box-shadow: 0 20px 44px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.04) inset;
+        }
+
+        html[data-theme="light"] nav.main-nav .nav-dropdown-item:hover,
+        html[data-theme="light"] nav.main-nav .nav-dropdown-item.active {
+            background: rgba(37, 99, 235, 0.08);
+            border-color: rgba(37, 99, 235, 0.22);
+            color: #1d4ed8;
+        }
+
+        html[data-theme="light"] nav.main-nav .nav-dropdown-title {
+            color: #0f172a;
+        }
+
+        html[data-theme="light"] nav.main-nav .nav-dropdown-desc {
+            color: #475569;
+        }
+
+        html[data-theme="light"] .menu-toggle {
+            background: #eff4fb;
+            border-color: rgba(15, 23, 42, 0.14);
+        }
+
+        html[data-theme="light"] .menu-toggle span {
+            background: #0f172a;
+        }
+
+        /* Footer Light Mode: architectural cool slate-pearl band (never flat stark white or white text) */
+        html[data-theme="light"] .site-footer {
+            background: linear-gradient(180deg, #eff4fc 0%, #e4ecf8 100%);
+            border-top-color: rgba(15, 23, 42, 0.13);
+            color: #0f172a;
+        }
+
+        html[data-theme="light"] .site-footer::after {
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.10) 0%, rgba(37, 99, 235, 0) 70%);
+        }
+
+        html[data-theme="light"] .footer-glow-2 {
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.08) 0%, rgba(37, 99, 235, 0) 70%);
+        }
+
+        html[data-theme="light"] .footer-brand .icon-mark {
+            filter: drop-shadow(0 2px 8px rgba(37, 99, 235, 0.18));
+        }
+
+        html[data-theme="light"] .footer-brand p,
+        html[data-theme="light"] .footer-col ul li a,
+        html[data-theme="light"] .footer-contact li,
+        html[data-theme="light"] .footer-bottom-inner p,
+        html[data-theme="light"] .footer-legal a {
+            color: #334155;
+        }
+
+        html[data-theme="light"] .footer-col h4,
+        html[data-theme="light"] .footer-col h4 a {
+            color: #0f172a;
+        }
+
+        html[data-theme="light"] .footer-col ul li a:hover,
+        html[data-theme="light"] .footer-legal a:hover {
+            color: #1d4ed8;
+        }
+
+        html[data-theme="light"] .footer-contact svg {
+            fill: #2563eb;
+        }
+
+        html[data-theme="light"] .footer-social a {
+            background: #ffffff;
+            border-color: rgba(15, 23, 42, 0.14);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+        }
+
+        html[data-theme="light"] .footer-social svg {
+            fill: #0f172a;
+        }
+
+        html[data-theme="light"] .footer-social a:hover {
+            border-color: #2563eb;
+            box-shadow: 0 10px 22px -6px rgba(37, 99, 235, 0.35);
+        }
+
+        html[data-theme="light"] .footer-social a:hover svg {
+            fill: #ffffff;
+        }
+
+        html[data-theme="light"] .footer-bottom {
+            border-top-color: rgba(15, 23, 42, 0.12);
+        }
     </style>
+    <link rel="stylesheet" href="css/light-theme.css">
 </head>
 
 <body>
@@ -4011,6 +4211,10 @@
             </nav>
 
             <div class="header-actions">
+                <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to Light Mode" aria-pressed="false" title="Switch to Light Mode">
+                    <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                    <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
                 <a href="contact.html" class="btn-premium desktop-cta">
                     <span>Get In Touch</span>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
@@ -7589,8 +7793,7 @@
                 <a href="#home" class="brand">
                     <img class="icon-mark" src="assets/logo.jpg" alt="Innovexa Technologies">
                     <span class="wordmark">
-                        <span class="name"><span class="n1">INNOVEX</span><img class="n2" src="assets/logo.jpg"
-                                alt="A"></span>
+                        <span class="name"><span class="n1">INNOVEXA</span></span>
                         <span class="tagline"><span class="rule"></span><span class="label">TECHNOLOGIES</span><span
                                 class="rule"></span></span>
                     </span>

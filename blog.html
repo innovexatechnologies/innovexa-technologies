@@ -5,7 +5,9 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Blog | Innovexa Technologies</title>
 	<link rel="icon" type="image/jpeg" href="assets/head.jpeg">
+	<script src="js/theme.js"></script>
 	<link rel="stylesheet" href="css/responsive.css">
+	<link rel="stylesheet" href="css/light-theme.css">
 	<style>
 		#demoContent {
 			display: block;
@@ -81,13 +83,25 @@
 			.then(response => response.text())
 			.then(source => {
 				const indexDocument = new DOMParser().parseFromString(source, 'text/html');
+				const lightThemeLink = document.querySelector('link[href*="light-theme.css"]');
 				indexDocument.head.querySelectorAll('style').forEach(style => {
-					document.head.appendChild(document.importNode(style, true));
+					const importedStyle = document.importNode(style, true);
+					if (lightThemeLink && lightThemeLink.parentNode === document.head) {
+						document.head.insertBefore(importedStyle, lightThemeLink);
+					} else {
+						document.head.appendChild(importedStyle);
+					}
 				});
 
 				const header = document.importNode(indexDocument.querySelector('.site-header'), true);
 				document.body.insertBefore(header, document.body.firstChild);
 				document.body.appendChild(document.importNode(indexDocument.querySelector('.site-footer'), true));
+
+				const syncBlogTheme = () => {
+					if (window.InnovexaTheme && typeof window.InnovexaTheme.sync === 'function') {
+						window.InnovexaTheme.sync();
+					}
+				};
 
 				const demoContent = document.getElementById('demoContent');
 				const syncDemoContentHeight = () => {
@@ -100,6 +114,7 @@
 					demoContent.style.height = `${documentHeight}px`;
 				};
 				demoContent.addEventListener('load', () => {
+					syncBlogTheme();
 					syncDemoContentHeight();
 					const demoDocument = demoContent.contentDocument;
 					if (demoDocument && demoContent.contentWindow && demoContent.contentWindow.ResizeObserver) {
@@ -127,6 +142,7 @@
 
 				const backToTop = document.importNode(indexDocument.querySelector('#backToTop'), true);
 				document.body.appendChild(backToTop);
+				syncBlogTheme();
 
 				const menuToggle = document.getElementById('menuToggle');
 				const mainNav = document.getElementById('mainNav');

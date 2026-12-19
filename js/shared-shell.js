@@ -10,6 +10,7 @@
   var host = document.createElement('div');
   host.id = 'shared-shell-host';
   host.setAttribute('aria-live', 'polite');
+  host.setAttribute('data-theme', document.documentElement.getAttribute('data-theme') || 'dark');
   host.style.position = 'sticky';
   host.style.top = '0';
   host.style.zIndex = '1000';
@@ -18,6 +19,7 @@
   var footerHost = document.createElement('div');
   footerHost.id = 'shared-shell-footer-host';
   footerHost.setAttribute('aria-live', 'polite');
+  footerHost.setAttribute('data-theme', document.documentElement.getAttribute('data-theme') || 'dark');
   document.body.appendChild(footerHost);
 
   var shadow = host.attachShadow({ mode: 'open' });
@@ -41,7 +43,9 @@
       if (masterStyle) {
         style.textContent = masterStyle.textContent
           .replace(/:root\s*\{/g, ':host{')
-          .replace(/body\s*\{/g, ':host{');
+          .replace(/body\s*\{/g, ':host{')
+          .replace(/html\[data-theme="light"\]/g, ':host([data-theme="light"])')
+          .replace(/html\[data-theme="dark"\]/g, ':host([data-theme="dark"])');
       }
       shadow.appendChild(style.cloneNode(true));
       footerShadow.appendChild(style);
@@ -156,6 +160,20 @@
           }
         }
       });
+
+      var themeToggleBtn = shadow.querySelector('#themeToggle');
+      if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          if (window.InnovexaTheme && typeof window.InnovexaTheme.toggle === 'function') {
+            window.InnovexaTheme.toggle();
+          }
+        });
+      }
+
+      if (window.InnovexaTheme && typeof window.InnovexaTheme.sync === 'function') {
+        window.InnovexaTheme.sync();
+      }
 
       window.dispatchEvent(new CustomEvent('shared-shell-ready'));
     })
