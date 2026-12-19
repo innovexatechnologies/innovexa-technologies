@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/admin/admin.css?v=20261218">
+  <link rel="stylesheet" href="/admin/admin.css?v=20261219">
 </head>
 <body>
  
@@ -785,7 +785,6 @@
                     value=""
                     placeholder="Select role..."
                     autocomplete="off"
-                    readonly
                     role="combobox"
                     aria-autocomplete="list"
                     aria-haspopup="listbox"
@@ -822,7 +821,6 @@
                     value=""
                     placeholder="Select category..."
                     autocomplete="off"
-                    readonly
                     role="combobox"
                     aria-autocomplete="list"
                     aria-haspopup="listbox"
@@ -927,7 +925,6 @@
                         value=""
                         placeholder="Select role..."
                         autocomplete="off"
-                        readonly
                         role="combobox"
                         aria-autocomplete="list"
                         aria-haspopup="listbox"
@@ -954,8 +951,47 @@
                   <input id="tmEmail" class="input" type="email" maxlength="80" placeholder="Auto: d.ali@innovexa.com (if blank)">
                 </div>
                 <div class="field">
-                  <label for="tmContact">Contact Number * <small>Shown on card</small></label>
-                  <input id="tmContact" class="input" type="tel" maxlength="24" placeholder="+92 300 1234567" required>
+                  <label for="tmContactLocal">Contact Number * <small>Country code + mobile</small></label>
+                  <div class="phone-input-group" id="tmPhoneGroup">
+                    <div class="pro-select phone-country-select" id="tmCountryDropdown">
+                      <button
+                        type="button"
+                        id="tmCountryToggle"
+                        class="phone-country-trigger"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                        aria-controls="tmCountryMenu"
+                        title="Select country dial code"
+                      >
+                        <span class="phone-iso" id="tmCountryIso">PK</span>
+                        <span class="phone-dial" id="tmCountryDial">+92</span>
+                        <svg class="pro-select-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polyline points="4 6 8 10 12 6"></polyline>
+                        </svg>
+                      </button>
+                      <div id="tmCountryMenu" class="pro-select-menu phone-country-menu" role="listbox" aria-label="Select country dial code" hidden>
+                        <div class="phone-country-search-wrap">
+                          <input id="tmCountrySearch" class="phone-country-search" type="text" placeholder="Search country or +code..." autocomplete="off" aria-label="Search country or dial code">
+                        </div>
+                        <div class="pro-select-options" id="tmCountryOptions"></div>
+                      </div>
+                    </div>
+                    <input
+                      id="tmContactLocal"
+                      class="phone-local-input"
+                      type="tel"
+                      inputmode="numeric"
+                      maxlength="16"
+                      placeholder="300 1234567"
+                      autocomplete="tel-national"
+                      required
+                    >
+                    <input id="tmContact" type="hidden" value="">
+                  </div>
+                  <div class="field-meta-row phone-meta-row">
+                    <span id="tmPhonePreviewMeta" class="phone-meta-preview">Saved: +92 300 1234567</span>
+                    <span class="phone-meta-hint">Auto-strips 0</span>
+                  </div>
                 </div>
               </div>
 
@@ -971,7 +1007,6 @@
                       value=""
                       placeholder="Select category..."
                       autocomplete="off"
-                      readonly
                       role="combobox"
                       aria-autocomplete="list"
                       aria-haspopup="listbox"
@@ -1089,6 +1124,6 @@
 
   <script src="/js/supabase-config.js?v=20261218"></script>
   <script src="/js/supabase-client.js?v=20261218"></script>
-  <script src="/admin/admin.js?v=20261218"></script>
+  <script src="/admin/admin.js?v=20261219"></script>
 </body>
 </html>
