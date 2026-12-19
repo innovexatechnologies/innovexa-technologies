@@ -656,8 +656,8 @@ a, button, input, select, textarea, .nav-toggle, .btn {
 @media (max-width: 991px) {
   html[data-theme="light"] .site-header,
   :host([data-theme="light"]) .site-header {
-    background: rgba(248, 250, 255, 0.92) !important;
-    border-bottom-color: rgba(15, 23, 42, 0.12) !important;
+    background: linear-gradient(110deg, #08172e 0%, #0b2450 58%, #0b2f6d 100%) !important;
+    border-bottom-color: rgba(21, 104, 255, 0.38) !important;
   }
 
   html[data-theme="light"] .nav-toggle,
@@ -670,26 +670,26 @@ a, button, input, select, textarea, .nav-toggle, .btn {
   :host([data-theme="light"]) .nav button.menu-btn,
   :host([data-theme="light"]) #navToggle,
   :host([data-theme="light"]) #menuToggle {
-    background: #eff4fb !important;
-    border: 1px solid rgba(15, 23, 42, 0.14) !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(180, 203, 240, 0.28) !important;
   }
 
   html[data-theme="light"] .menu-toggle span,
   html[data-theme="light"] .nav-toggle span,
   :host([data-theme="light"]) .menu-toggle span,
   :host([data-theme="light"]) .nav-toggle span {
-    background: #0f172a !important;
+    background: #f1f5ff !important;
   }
 
   html[data-theme="light"] .main-nav,
   html[data-theme="light"] .nav nav,
   :host([data-theme="light"]) .main-nav,
   :host([data-theme="light"]) .nav nav {
-    background: #ffffff !important;
+    background: #07182f !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    border-bottom: 1px solid rgba(15, 23, 42, 0.12) !important;
-    box-shadow: 0 20px 44px rgba(15, 23, 42, 0.14) !important;
+    border-bottom: 1px solid rgba(21, 104, 255, 0.3) !important;
+    box-shadow: 0 20px 44px rgba(5, 16, 34, 0.36) !important;
   }
 
   html[data-theme="light"] .main-nav a:not(.mobile-cta):not(.nav-cta),
@@ -698,8 +698,8 @@ a, button, input, select, textarea, .nav-toggle, .btn {
   :host([data-theme="light"]) .main-nav a:not(.mobile-cta):not(.nav-cta),
   :host([data-theme="light"]) .main-nav button.nav-dropdown-toggle,
   :host([data-theme="light"]) .nav nav a:not(.mobile-cta):not(.nav-cta) {
-    color: #1e293b !important;
-    border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+    color: #f1f5ff !important;
+    border-bottom: 1px solid rgba(180, 203, 240, 0.13) !important;
   }
 
   html[data-theme="light"] .main-nav a:not(.mobile-cta):not(.nav-cta):hover,
@@ -716,8 +716,8 @@ a, button, input, select, textarea, .nav-toggle, .btn {
   :host([data-theme="light"]) .main-nav .nav-dropdown.open > button.nav-dropdown-toggle,
   :host([data-theme="light"]) .nav nav a:not(.mobile-cta):not(.nav-cta):hover,
   :host([data-theme="light"]) .nav nav a:not(.mobile-cta):not(.nav-cta).active {
-    background: rgba(37, 99, 235, 0.08) !important;
-    color: #1d4ed8 !important;
+    background: rgba(21, 104, 255, 0.16) !important;
+    color: #a9c9ff !important;
   }
 
   html[data-theme="light"] .main-nav a.nav-cta,
@@ -726,8 +726,8 @@ a, button, input, select, textarea, .nav-toggle, .btn {
   :host([data-theme="light"]) .main-nav a.nav-cta,
   :host([data-theme="light"]) .nav nav a.cta-mini,
   :host([data-theme="light"]) .main-nav .mobile-cta {
-    background: linear-gradient(135deg, #8fe8ff 0%, #4ba2ff 42%, #5b6dff 100%) !important;
-    color: #06111d !important;
+    background: linear-gradient(135deg, #1568ff 0%, #0b52d6 100%) !important;
+    color: #ffffff !important;
   }
 
   html[data-theme="light"] .main-nav .nav-dropdown-menu,
@@ -737,12 +737,23 @@ a, button, input, select, textarea, .nav-toggle, .btn {
 
   html[data-theme="light"] .main-nav .nav-dropdown-item,
   :host([data-theme="light"]) .main-nav .nav-dropdown-item {
-    background: rgba(15, 23, 42, 0.03) !important;
+    background: #f0f4fa !important;
+  }
+
+  html[data-theme="light"] .main-nav a.nav-dropdown-item:not(.mobile-cta):not(.nav-cta),
+  :host([data-theme="light"]) .main-nav a.nav-dropdown-item:not(.mobile-cta):not(.nav-cta) {
+    color: #243653 !important;
+  }
+
+  html[data-theme="light"] .main-nav a.nav-dropdown-item:not(.mobile-cta):not(.nav-cta):hover,
+  :host([data-theme="light"]) .main-nav a.nav-dropdown-item:not(.mobile-cta):not(.nav-cta):hover {
+    background: #e1ebfb !important;
+    color: #1d4ed8 !important;
   }
 
   html[data-theme="light"] .main-nav .nav-dropdown-item.active,
   :host([data-theme="light"]) .main-nav .nav-dropdown-item.active {
-    background: rgba(37, 99, 235, 0.12) !important;
+    background: #e1ebfb !important;
     color: #1d4ed8 !important;
   }
 }

@@ -824,28 +824,35 @@ html[data-theme="light"] .final-tag {
    4. ABOUT PAGE (about.html & css/about.css)
    -------------------------------------------------------------------------- */
 html[data-theme="light"] body:has(.identity) {
-  --void: #f4f7fc;
-  --navy: #eaf0f8;
-  --panel: #ffffff;
-  --silver: #334155;
-  --white: #0f172a;
-  --muted: #475569;
-  --line: rgba(15, 23, 42, 0.12);
-  --blue2: #2563eb;
+  --void: #e9eff7;
+  --navy: #dfe8f4;
+  --panel: #e5edf7;
+  --silver: #31415b;
+  --white: #14213a;
+  --muted: #52627b;
+  --line: rgba(34, 66, 114, 0.16);
+  --blue: #1568ff;
+  --blue2: #1568ff;
+  background: linear-gradient(180deg, #edf2f9 0%, #e7eef8 52%, #e3ebf6 100%);
+  color: #14213a;
 }
 
 html[data-theme="light"] .scene-dark {
-  background: radial-gradient(circle at 70% 20%, rgba(37, 99, 235, 0.06), transparent 40%), #f4f7fc;
+  background:
+    radial-gradient(circle at 72% 18%, rgba(21, 104, 255, 0.1), transparent 40%),
+    linear-gradient(145deg, #e9eff7 0%, #dfe8f4 100%);
 }
 
 html[data-theme="light"] .scene-blue {
-  background: radial-gradient(circle at 50% 40%, rgba(37, 99, 235, 0.08), transparent 48%), linear-gradient(135deg, #eaf0f8, #ffffff);
+  background:
+    radial-gradient(circle at 50% 40%, rgba(21, 104, 255, 0.14), transparent 48%),
+    linear-gradient(135deg, #dce8f7 0%, #ceddf0 100%);
 }
 
 html[data-theme="light"] .scene h1,
 html[data-theme="light"] .scene h2,
 html[data-theme="light"] .scene h3 {
-  color: #0f172a;
+  color: #14213a;
 }
 
 html[data-theme="light"] .section-index,
@@ -859,7 +866,7 @@ html[data-theme="light"] .dna-readout small,
 html[data-theme="light"] .word-two,
 html[data-theme="light"] .team-number,
 html[data-theme="light"] .kinetic-title strong {
-  color: #1d4ed8;
+  color: #1568ff;
 }
 
 html[data-theme="light"] .section-intro p:last-child,
@@ -869,18 +876,18 @@ html[data-theme="light"] .dna-readout p,
 html[data-theme="light"] .team-card p,
 html[data-theme="light"] .evolution-track p,
 html[data-theme="light"] .ending p:not(.section-index) {
-  color: #475569;
+  color: #52627b;
 }
 
 html[data-theme="light"] .identity h1 span,
 html[data-theme="light"] .identity h1 .identity-title-main {
   background: none;
-  color: #0f172a;
+  color: #14213a;
   -webkit-text-fill-color: currentColor;
 }
 
 html[data-theme="light"] .identity h1 .identity-title-accent {
-  background: linear-gradient(90deg, #0f172a, #2563eb);
+  background: linear-gradient(90deg, #14213a, #1568ff);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -888,126 +895,186 @@ html[data-theme="light"] .identity h1 .identity-title-accent {
 }
 
 html[data-theme="light"] .identity-grid {
-  background-image: linear-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(15, 23, 42, 0.07) 1px, transparent 1px);
+  background-image: linear-gradient(rgba(42, 75, 125, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(42, 75, 125, 0.07) 1px, transparent 1px);
 }
 
 html[data-theme="light"] .timeline {
-  border-left-color: rgba(15, 23, 42, 0.16);
+  border-left-color: rgba(38, 72, 120, 0.2);
 }
 
 html[data-theme="light"] .dna-lab {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.12);
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.07);
+  background: linear-gradient(145deg, #e8f0fa 0%, #dce7f5 100%);
+  border-color: rgba(38, 73, 123, 0.2);
+  box-shadow: 0 20px 50px rgba(31, 55, 94, 0.12);
 }
 
 html[data-theme="light"] .dna-core {
-  background: #eff6ff;
-  box-shadow: 0 20px 56px rgba(37, 99, 235, 0.16);
+  background: linear-gradient(145deg, #eff5fd 0%, #dbe8f8 100%);
+  border-color: rgba(21, 104, 255, 0.22);
+  box-shadow: 0 20px 56px rgba(21, 104, 255, 0.18);
 }
 
 html[data-theme="light"] .dna-core strong {
-  color: #0f172a;
+  color: #14213a;
 }
 
 html[data-theme="light"] .dna-node {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.14);
-  color: #334155;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+  background: linear-gradient(145deg, #eff4fb 0%, #dfe9f6 100%);
+  border-color: rgba(38, 73, 123, 0.2);
+  color: #3c4c67;
+  box-shadow: 0 8px 20px rgba(31, 55, 94, 0.1);
 }
 
 html[data-theme="light"] .dna-node b {
-  color: #0f172a;
+  color: #14213a;
 }
 
 html[data-theme="light"] .dna-node.is-active {
-  border-color: #2563eb;
-  box-shadow: 0 10px 28px rgba(37, 99, 235, 0.22);
+  background: linear-gradient(135deg, #1568ff 0%, #0b52d6 100%);
+  border-color: #0b52d6;
+  color: #ffffff;
+  box-shadow: 0 12px 28px rgba(21, 104, 255, 0.28);
+}
+
+html[data-theme="light"] .dna-node.is-active b {
+  color: #ffffff;
 }
 
 html[data-theme="light"] .transform-word {
-  border-color: rgba(15, 23, 42, 0.14);
-  background: #ffffff;
+  border-color: rgba(38, 73, 123, 0.2);
+  background: linear-gradient(145deg, #e6eef8 0%, #d9e5f3 100%);
 }
 
 html[data-theme="light"] .word-one {
-  color: #64748b;
+  color: #52627b;
+}
+
+html[data-theme="light"] .word-two {
+  background: linear-gradient(135deg, #1568ff 0%, #0b52d6 100%);
+  border-color: #1568ff;
+  color: #ffffff;
 }
 
 html[data-theme="light"] .word-three {
-  color: #0f172a;
-  background: linear-gradient(90deg, rgba(37, 99, 235, 0.12), #ffffff);
+  color: #f4f7ff;
+  background: linear-gradient(100deg, #102b57 0%, #0b1c38 100%);
+  border-color: rgba(21, 104, 255, 0.4);
 }
 
 html[data-theme="light"] .team-editorial .team-card {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.11);
-  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.07);
+  background: linear-gradient(145deg, #dfe9f6 0%, #d2e0f1 100%);
+  border-color: rgba(38, 73, 123, 0.2);
+  box-shadow: 0 16px 38px rgba(31, 55, 94, 0.12);
 }
 
 html[data-theme="light"] .team-editorial .team-main {
-  background: linear-gradient(145deg, rgba(37, 99, 235, 0.1), #ffffff);
+  background:
+    radial-gradient(circle at 92% 10%, rgba(21, 104, 255, 0.16), transparent 36%),
+    linear-gradient(145deg, #d2e2f6 0%, #dce8f5 100%);
 }
 
 html[data-theme="light"] .evolution-track article {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.12);
-  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.07);
+  background: linear-gradient(145deg, #e0eaf6 0%, #d4e1f1 100%);
+  border-color: rgba(38, 73, 123, 0.2);
+  border-top: 3px solid rgba(21, 104, 255, 0.42);
+  box-shadow: 0 14px 32px rgba(31, 55, 94, 0.12);
+}
+
+html[data-theme="light"] .evolution-track article:nth-child(2) {
+  background: linear-gradient(145deg, #dce8f5 0%, #d2def0 100%);
+}
+
+html[data-theme="light"] .evolution-track article:nth-child(3) {
+  background: linear-gradient(145deg, #d7e5f4 0%, #ccdbef 100%);
+}
+
+html[data-theme="light"] .evolution-track article:nth-child(4) {
+  background: linear-gradient(145deg, #d1e0f2 0%, #c6d7ed 100%);
 }
 
 html[data-theme="light"] .evolution-track strong {
-  color: #0f172a;
+  color: #14213a;
 }
 
 html[data-theme="light"] .satellite {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.14);
-  color: #1d4ed8;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+  background: linear-gradient(145deg, #e6eef8 0%, #dbe6f3 100%);
+  border-color: rgba(38, 73, 123, 0.2);
+  color: #1568ff;
+  box-shadow: 0 8px 20px rgba(31, 55, 94, 0.1);
+}
+
+html[data-theme="light"] .ending .btn-primary {
+  background: linear-gradient(135deg, #1568ff 0%, #0b52d6 100%);
+  border-color: rgba(21, 104, 255, 0.72);
+  color: #ffffff;
+  box-shadow: 0 4px 0 #083fa8, 0 12px 26px rgba(21, 104, 255, 0.24);
+}
+
+html[data-theme="light"] .ending .btn-primary:hover {
+  background: linear-gradient(135deg, #2b79ff 0%, #124bb8 100%);
+  box-shadow: 0 8px 0 #083fa8, 0 18px 32px rgba(21, 104, 255, 0.3);
+}
+
+html[data-theme="light"] .about-back-to-top {
+  background: linear-gradient(135deg, #1568ff 0%, #0b52d6 100%);
+  color: #ffffff;
+  box-shadow: 0 12px 28px rgba(21, 104, 255, 0.32);
+}
+
+html[data-theme="light"] .about-back-to-top:hover {
+  box-shadow: 0 16px 34px rgba(21, 104, 255, 0.4);
 }
 
 /* --------------------------------------------------------------------------
    5. TEAM PAGE (team.html & css/team.css)
    -------------------------------------------------------------------------- */
 html[data-theme="light"] {
-  --team-bg: #f4f7fc;
-  --team-navy: #eaf0f8;
-  --team-navy-2: #ffffff;
-  --team-surface: rgba(255, 255, 255, 0.94);
-  --team-surface-strong: #ffffff;
-  --team-border: rgba(15, 23, 42, 0.11);
-  --team-border-strong: rgba(37, 99, 235, 0.35);
-  --team-blue-1: #2563eb;
-  --team-blue-2: #1d4ed8;
-  --team-blue-soft: #1d4ed8;
-  --team-text: #0f172a;
-  --team-muted: #475569;
-  --team-dim: #64748b;
+  --team-bg: #e9eff7;
+  --team-navy: #dce7f4;
+  --team-navy-2: #d2dfef;
+  --team-surface: rgba(225, 235, 247, 0.96);
+  --team-surface-strong: #dce8f6;
+  --team-border: rgba(40, 70, 115, 0.18);
+  --team-border-strong: rgba(21, 104, 255, 0.42);
+  --team-blue-1: #1568ff;
+  --team-blue-2: #0b52d6;
+  --team-blue-soft: #3274e5;
+  --team-text: #14213a;
+  --team-muted: #50617a;
+  --team-dim: #61728b;
 }
 
 html[data-theme="light"] body.team-page {
   background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(37, 99, 235, 0.08), transparent 62%),
-    radial-gradient(circle at 88% 24%, rgba(14, 165, 233, 0.06), transparent 40%),
-    #f4f7fc;
-  color: #0f172a;
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(21, 104, 255, 0.1), transparent 62%),
+    radial-gradient(circle at 88% 24%, rgba(21, 104, 255, 0.05), transparent 40%),
+    linear-gradient(180deg, #edf2f9 0%, #e7eef8 52%, #dfe8f4 100%);
+  color: #14213a;
 }
 
 html[data-theme="light"] .team-hero {
-  border-bottom-color: rgba(15, 23, 42, 0.1);
+  background: linear-gradient(135deg, #edf3fa 0%, #e3ecf7 58%, #dce7f4 100%);
+  border-bottom-color: rgba(40, 70, 115, 0.18);
 }
 
 html[data-theme="light"] .team-hero-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(37, 99, 235, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(37, 99, 235, 0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgba(37, 76, 130, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 76, 130, 0.07) 1px, transparent 1px);
+}
+
+html[data-theme="light"] .team-directory-section {
+  background: linear-gradient(180deg, #e1eaf6 0%, #d9e4f2 100%);
+}
+
+html[data-theme="light"] .team-pillars-section {
+  background: linear-gradient(180deg, #dfe8f4 0%, #e7eef8 100%);
 }
 
 html[data-theme="light"] .team-eyebrow {
-  background: #eff6ff;
-  border-color: rgba(37, 99, 235, 0.25);
-  color: #1d4ed8;
+  background: linear-gradient(135deg, #e4edf9 0%, #dce8f7 100%);
+  border-color: rgba(21, 104, 255, 0.26);
+  color: #0b52d6;
 }
 
 html[data-theme="light"] .team-hero-title,
@@ -1021,26 +1088,38 @@ html[data-theme="light"] .oval-slide-title {
 }
 
 html[data-theme="light"] .team-hero-title .text-accent {
-  background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #2563eb 100%);
+  background: linear-gradient(135deg, #14213a 0%, #1568ff 55%, #0b52d6 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 html[data-theme="light"] .team-btn-ghost {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.16);
-  color: #0f172a;
+  background: linear-gradient(145deg, #e4ecf6 0%, #d8e3f1 100%);
+  border-color: rgba(40, 70, 115, 0.2);
+  color: #1c2b45;
 }
 
 html[data-theme="light"] .team-btn-ghost:hover {
-  border-color: #2563eb;
-  background: #eff6ff;
-  color: #1d4ed8;
+  border-color: #1568ff;
+  background: #d5e4f7;
+  color: #0b52d6;
+}
+
+html[data-theme="light"] .team-btn-primary {
+  background: linear-gradient(135deg, #1568ff 0%, #0b52d6 100%);
+  border-color: #1568ff;
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(21, 104, 255, 0.28);
+}
+
+html[data-theme="light"] .team-btn-primary:hover {
+  background: linear-gradient(135deg, #2b79ff 0%, #124bb8 100%);
+  box-shadow: 0 14px 30px rgba(21, 104, 255, 0.32);
 }
 
 html[data-theme="light"] .team-hero-metrics {
-  border-top-color: rgba(15, 23, 42, 0.12);
+  border-top-color: rgba(40, 70, 115, 0.18);
 }
 
 html[data-theme="light"] .oval-slide {
@@ -1058,50 +1137,59 @@ html[data-theme="light"] .oval-slide.is-active {
 }
 
 html[data-theme="light"] .oval-caption-card {
-  background: rgba(255, 255, 255, 0.96);
-  border-color: rgba(15, 23, 42, 0.12);
-  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.1);
+  background: linear-gradient(145deg, #e2ebf7 0%, #d6e2f1 100%);
+  border-color: rgba(40, 70, 115, 0.2);
+  box-shadow: 0 14px 34px rgba(31, 55, 94, 0.14);
 }
 
 html[data-theme="light"] .oval-slide-badge {
-  background: #eff6ff;
-  border-color: rgba(37, 99, 235, 0.25);
-  color: #1d4ed8;
+  background: #dce8f7;
+  border-color: rgba(21, 104, 255, 0.24);
+  color: #0b52d6;
 }
 
 html[data-theme="light"] .team-filter-btn {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.14);
-  color: #475569;
+  background: linear-gradient(145deg, #e3ebf6 0%, #d6e2f0 100%);
+  border-color: rgba(40, 70, 115, 0.18);
+  color: #41516b;
 }
 
 html[data-theme="light"] .team-filter-btn:hover {
-  border-color: #2563eb;
-  color: #0f172a;
+  border-color: #1568ff;
+  background: #d4e2f4;
+  color: #14213a;
 }
 
 html[data-theme="light"] .team-filter-btn.is-active {
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  border-color: #2563eb;
+  background: linear-gradient(135deg, #1568ff, #0b52d6);
+  border-color: #1568ff;
   color: #ffffff;
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.24);
+  box-shadow: 0 8px 20px rgba(21, 104, 255, 0.26);
 }
 
 html[data-theme="light"] .member-card {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.1);
-  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.07);
+  background: linear-gradient(145deg, #e1eaf6 0%, #d7e3f1 100%);
+  border-color: rgba(40, 70, 115, 0.19);
+  box-shadow: 0 14px 34px rgba(31, 55, 94, 0.12);
+}
+
+html[data-theme="light"] .member-card:nth-child(3n + 2) {
+  background: linear-gradient(145deg, #dce8f5 0%, #d2def0 100%);
+}
+
+html[data-theme="light"] .member-card:nth-child(3n) {
+  background: linear-gradient(145deg, #e5edf7 0%, #dbe6f2 100%);
 }
 
 html[data-theme="light"] .member-card:hover {
-  border-color: rgba(37, 99, 235, 0.36);
-  box-shadow: 0 22px 46px rgba(15, 23, 42, 0.11), 0 0 24px rgba(37, 99, 235, 0.08);
+  border-color: rgba(21, 104, 255, 0.48);
+  box-shadow: 0 22px 46px rgba(31, 55, 94, 0.16), 0 0 24px rgba(21, 104, 255, 0.1);
 }
 
 html[data-theme="light"] .member-avatar-inner {
-  background: #eff6ff;
-  border-color: #ffffff;
-  color: #1d4ed8;
+  background: #d7e4f4;
+  border-color: #e4edf8;
+  color: #0b52d6;
 }
 
 html[data-theme="light"] .member-role {
@@ -1109,31 +1197,65 @@ html[data-theme="light"] .member-role {
 }
 
 html[data-theme="light"] .member-contact-box {
-  background: #f4f7fc;
-  border-color: rgba(15, 23, 42, 0.09);
+  background: linear-gradient(145deg, #edf3fa 0%, #e1eaf6 100%);
+  border-color: rgba(40, 70, 115, 0.16);
 }
 
 html[data-theme="light"] .member-contact-row {
-  color: #1e293b;
+  color: #263650;
 }
 
 html[data-theme="light"] .member-contact-row:hover {
-  color: #1d4ed8;
+  color: #0b52d6;
+}
+
+html[data-theme="light"] .member-portfolio-link {
+  background: linear-gradient(135deg, #1568ff 0%, #0b52d6 100%);
+  border-color: #1568ff;
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(21, 104, 255, 0.24);
+}
+
+html[data-theme="light"] .member-portfolio-link:hover {
+  background: linear-gradient(135deg, #2b79ff 0%, #124bb8 100%);
+  border-color: #2b79ff;
+  color: #ffffff;
+  box-shadow: 0 12px 24px rgba(21, 104, 255, 0.3);
+}
+
+html[data-theme="light"] .member-portfolio-link:focus-visible {
+  outline-color: #1568ff;
 }
 
 html[data-theme="light"] .team-empty,
 html[data-theme="light"] .pillar-card {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.11);
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+  background: linear-gradient(145deg, #e1eaf6 0%, #d5e1f0 100%);
+  border-color: rgba(40, 70, 115, 0.19);
+  box-shadow: 0 10px 28px rgba(31, 55, 94, 0.11);
+}
+
+html[data-theme="light"] .pillar-card:nth-child(2) {
+  background: linear-gradient(145deg, #dce8f5 0%, #d1deef 100%);
+}
+
+html[data-theme="light"] .pillar-card:nth-child(3) {
+  background: linear-gradient(145deg, #e4edf7 0%, #d9e5f2 100%);
 }
 
 html[data-theme="light"] .team-cta-banner {
   background:
-    radial-gradient(circle at 85% 20%, rgba(37, 99, 235, 0.1), transparent 55%),
-    linear-gradient(135deg, #ffffff 0%, #eaf0f8 100%);
-  border-color: rgba(37, 99, 235, 0.22);
-  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.08);
+    radial-gradient(circle at 85% 20%, rgba(21, 104, 255, 0.14), transparent 55%),
+    linear-gradient(135deg, #dce8f6 0%, #cbdcf0 100%);
+  border-color: rgba(21, 104, 255, 0.3);
+  box-shadow: 0 20px 48px rgba(31, 55, 94, 0.13);
+}
+
+html[data-theme="light"] .team-cta-copy h2 {
+  color: #14213a;
+}
+
+html[data-theme="light"] .team-cta-copy p {
+  color: #50617a;
 }
 
 /* --------------------------------------------------------------------------
