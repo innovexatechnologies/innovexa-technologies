@@ -236,6 +236,9 @@
       var email = member.email || '';
       var contact = member.contact_number || '';
       var bio = member.bio || 'Dedicated specialist building scalable digital products and measurable client growth at Innovexa.';
+      var portfolioUrl = window.InnovexaDB && typeof window.InnovexaDB.sanitizeUrl === 'function'
+        ? window.InnovexaDB.sanitizeUrl(member.portfolio_url, false)
+        : '';
 
       var safeAvatar = sanitizeImageUrl(member.image_url);
       var avatarHtml = safeAvatar
@@ -274,6 +277,9 @@
                     '</div>')
               : '') +
           '</div>' +
+          (portfolioUrl
+            ? '<a class="member-portfolio-link" href="' + escapeHtml(portfolioUrl) + '" target="_blank" rel="noopener noreferrer">View Portfolio <span aria-hidden="true">↗</span></a>'
+            : '') +
         '</article>'
       );
     }).join('');

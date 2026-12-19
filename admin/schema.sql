@@ -256,12 +256,16 @@ create table if not exists public.team_members (
   email text not null,
   contact_number text not null,
   image_url text,
+  portfolio_url text,
   bio text not null default '',
   sort_order integer not null default 0,
   is_published boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.team_members
+  add column if not exists portfolio_url text;
 
 drop trigger if exists trg_team_members_updated_at on public.team_members;
 create trigger trg_team_members_updated_at

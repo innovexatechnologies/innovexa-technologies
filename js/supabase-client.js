@@ -245,7 +245,7 @@
     if (!client) return null;
     var res = await client
       .from('team_members')
-      .select('id, full_name, role_title, department, email, contact_number, image_url, bio, sort_order, created_at')
+      .select('id, full_name, role_title, department, email, contact_number, image_url, portfolio_url, bio, sort_order, created_at')
       .eq('is_published', true)
       .order('sort_order', { ascending: true })
       .order('created_at', { ascending: true });

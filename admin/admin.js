@@ -3147,6 +3147,13 @@
     var imgSrc = resolvePreviewImg(member.image_url);
     var initials = getTeamInitials(member.full_name || 'Member');
     var bio = member.bio ? member.bio : 'Specialized contributor at Innovexa Technologies.';
+    var portfolioUrl = '';
+    try {
+      var parsedPortfolioUrl = new URL(String(member.portfolio_url || '').trim());
+      if (parsedPortfolioUrl.protocol === 'https:' || parsedPortfolioUrl.protocol === 'http:') {
+        portfolioUrl = parsedPortfolioUrl.href;
+      }
+    } catch (_) {}
 
     return (
       '<article class="admin-team-card"' + (includeActions ? '' : ' style="pointer-events:none;"') + '>' +
@@ -3176,6 +3183,9 @@
             '<span>' + esc(member.contact_number || '+92 300 0000000') + '</span>' +
           '</div>' +
         '</div>' +
+        (portfolioUrl
+          ? '<a class="btn btn-secondary btn-sm" href="' + esc(portfolioUrl) + '" target="_blank" rel="noopener noreferrer">View Portfolio ↗</a>'
+          : '') +
         (includeActions
           ? '<div class="admin-team-actions">' +
               '<button type="button" class="btn btn-secondary btn-sm" data-toggle-tm="' + esc(member.id) + '">' + (member.is_published ? 'Hide' : 'Publish') + '</button>' +
@@ -3219,6 +3229,7 @@
       email: emailVal,
       contact_number: $('tmContact').value.trim() || '+92 300 1234567',
       image_url: imgRaw,
+      portfolio_url: $('tmPortfolioUrl').value.trim(),
       bio: $('tmBio').value.trim()
     }, false);
   }
@@ -3401,6 +3412,7 @@
     $('tmEmail').value = member ? (member.email || '') : '';
     $('tmBio').value = member ? (member.bio || '') : '';
     $('tmImageUrl').value = member ? (member.image_url || '') : '';
+    $('tmPortfolioUrl').value = member ? (member.portfolio_url || '') : '';
     $('tmPublished').checked = member ? Boolean(member.is_published) : true;
     $('tmFileInput').value = '';
     updateTeamBioCounter();
@@ -3434,7 +3446,7 @@
     });
   }
 
-  ['tmName', 'tmEmail', 'tmContact', 'tmBio', 'tmImageUrl'].forEach(function (id) {
+  ['tmName', 'tmEmail', 'tmContact', 'tmBio', 'tmImageUrl', 'tmPortfolioUrl'].forEach(function (id) {
     if ($(id)) $(id).addEventListener('input', updateTeamPreview);
   });
   if ($('tmBio')) $('tmBio').addEventListener('input', updateTeamBioCounter);
@@ -3533,6 +3545,14 @@
       var bio = $('tmBio').value.trim();
       var rawImageUrl = $('tmImageUrl').value.trim();
       var resolvedImg = resolvePreviewImg(rawImageUrl);
+      var rawPortfolioUrl = $('tmPortfolioUrl').value.trim();
+      var resolvedPortfolioUrl = '';
+      if (rawPortfolioUrl) {
+        try {
+          var portfolioUrl = new URL(rawPortfolioUrl);
+          if (portfolioUrl.protocol === 'https:' || portfolioUrl.protocol === 'http:') resolvedPortfolioUrl = portfolioUrl.href;
+        } catch (_) {}
+      }
 
       if (fullName.length < 2 || fullName.length > MAX_TM_NAME) {
         showToast('Name must be between 2 and ' + MAX_TM_NAME + ' characters.', 'error');
@@ -3571,6 +3591,11 @@
         showToast('Please enter a valid photo URL or leave it blank.', 'error');
         return;
       }
+      if (rawPortfolioUrl && !resolvedPortfolioUrl) {
+        showToast('Please enter a valid Portfolio URL starting with https:// or http://.', 'error');
+        $('tmPortfolioUrl').focus();
+        return;
+      }
 
       var existingMember = id ? state.team.find(function (x) { return x.id === id; }) : null;
       var maxSortOrder = state.team.reduce(function (max, item) {
@@ -3586,6 +3611,7 @@
         contact_number: contact,
         bio: bio,
         image_url: rawImageUrl || null,
+        portfolio_url: resolvedPortfolioUrl || null,
         sort_order: existingMember ? (existingMember.sort_order || 0) : (maxSortOrder + 1),
         is_published: $('tmPublished').checked
       };
