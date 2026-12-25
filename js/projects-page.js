@@ -5,11 +5,17 @@
   'use strict';
 
   var DB = window.InnovexaDB;
-  if (!DB) return;
+  var grid = document.querySelector('.project-grid');
+  function finishLoading() {
+    document.documentElement.classList.remove('products-data-loading');
+  }
+
+  if (!grid || !DB) {
+    finishLoading();
+    return;
+  }
 
   var esc = DB.escapeHtml;
-  var grid = document.querySelector('.project-grid');
-  if (!grid) return;
 
   function formatSequentialLabel(rawLabel, index) {
     var num = String(index + 1).padStart(2, '0');
@@ -26,11 +32,13 @@
     var artClass = 'project-art ' + (imgSrc ? 'project-art-has-img ' : '') + esc(theme);
     var tagsText = Array.isArray(project.tags) ? project.tags.join(' · ') : (project.tags || '');
     var seqLabel = formatSequentialLabel(project.code_label, index);
+    var imageLoading = index < 3 ? 'eager' : 'lazy';
+    var imagePriority = index === 0 ? ' fetchpriority="high"' : '';
 
     return (
       '<a class="project-card reveal in-view" style="--reveal-i:' + index + '" href="' + esc(safeUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="Open ' + esc(project.title) + ' in a new tab">' +
         '<div class="' + artClass + '">' +
-          (imgSrc ? '<img src="' + esc(imgSrc) + '" alt="' + esc(project.title) + ' preview" loading="lazy">' : '') +
+          (imgSrc ? '<img src="' + esc(imgSrc) + '" alt="' + esc(project.title) + ' preview" loading="' + imageLoading + '"' + imagePriority + ' decoding="async">' : '') +
         '</div>' +
         '<div class="project-copy">' +
           '<span>' + esc(seqLabel) + '</span>' +
@@ -45,7 +53,10 @@
   }
 
   async function loadPortfolio() {
-    if (!DB.isConfigured()) return;
+    if (!DB.isConfigured()) {
+      finishLoading();
+      return;
+    }
     try {
       var projects = await DB.fetchPublishedProjects();
       if (!projects) return;
@@ -59,6 +70,8 @@
       grid.innerHTML = projects.map(renderProjectCard).join('');
     } catch (err) {
       console.error('Failed to load portfolio from Supabase:', err);
+    } finally {
+      finishLoading();
     }
   }
 
