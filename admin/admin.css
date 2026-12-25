@@ -1240,9 +1240,13 @@ body::-webkit-scrollbar-track {
 }
 
 .sidebar {
-  position: sticky;
+  position: fixed;
+  left: 0;
   top: 0;
-  height: 100vh;
+  bottom: 0;
+  width: 264px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
   background: var(--bg-navy);
   border-right: 1px solid var(--line);
   display: flex;
@@ -1449,6 +1453,8 @@ body::-webkit-scrollbar-track {
 
 /* ---------- Main Area & Topbar ---------- */
 .main-area {
+  grid-row: 1;
+  grid-column: 2;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -2737,6 +2743,9 @@ body::-webkit-scrollbar-track {
   }
   .admin-shell {
     grid-template-columns: 1fr;
+  }
+  .main-area {
+    grid-column: 1;
   }
   .sidebar {
     position: fixed;
